@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -712,4 +713,15 @@ func TestFilterFunctionWithMissingMember(t *testing.T) {
 			a.JSONEq(tc.exp, string(got))
 		})
 	}
+}
+
+func TestNestedNumbers(t *testing.T) {
+	t.Parallel()
+
+	// Issue #32.
+	dec := json.NewDecoder(strings.NewReader(`[{"id":"u1","a":{"n":1},"b":{"n":1.0}}]`))
+	dec.UseNumber()
+	var v any
+	require.NoError(t, dec.Decode(&v))
+	assert.Equal(t, NodeList{"u1"}, MustParse(`$[?@.a == @.b].id`).Select(v))
 }

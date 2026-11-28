@@ -7,6 +7,19 @@ All notable changes to this project will be documented in this file. It uses the
   [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
     "Semantic Versioning 2.0.0"
 
+## [v0.13.0] — Unreleased
+
+### ⚡ Improvements
+
+*   Implemented new logic for the `==` filter operator to properly compare
+    nested values. It now compares different numeric types (including
+    `json.Numbers`) as `float64` values at any nesting level, not just the top
+    level. It also compares values in slices and arrays. Much of the logic is
+    borrowed from `reflect.DeepEqual`. Thanks to @ondrejsvojse for reporting
+    the nested numeric issue (#32)!
+
+  [v0.13.0]: https://github.com/theory/jsonpath/compare/v0.12.3...v0.13.0
+
 ## [v0.12.3] — 2026-11-08
 
 ### 🐞 Bug Fixes
