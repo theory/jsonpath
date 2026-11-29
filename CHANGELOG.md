@@ -14,9 +14,10 @@ All notable changes to this project will be documented in this file. It uses the
 *   Implemented new logic for the `==` filter operator to properly compare
     nested values. It now compares different numeric types (including
     `json.Numbers`) as `float64` values at any nesting level, not just the top
-    level. It also compares values in slices and arrays. Much of the logic is
-    borrowed from `reflect.DeepEqual`. Thanks to @ondrejsvojse for reporting
-    the nested numeric issue (#32)!
+    level. It also compares values between slices and arrays, as well as
+    arrays, slices, and maps of different types. Much of the logic is borrowed
+    from `reflect.DeepEqual`. Thanks to @ondrejsvojse for reporting the nested
+    numeric issue (#32)!
 
 ### ⬆️ Dependency Updates
 
