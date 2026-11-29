@@ -51,7 +51,7 @@ debian-lint-depends:
 
 .PHONY: install-generators # Install Go code generators
 install-generators:
-	@$(GO) install golang.org/x/tools/cmd/stringer@v0.29.0
+	@$(GO) install golang.org/x/tools/cmd/stringer@v0.53.0
 
 .PHONY: generate # Generate Go code
 generate:

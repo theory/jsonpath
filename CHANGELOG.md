@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file. It uses the
   [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
     "Semantic Versioning 2.0.0"
 
-## [v0.13.0] — Unreleased
+## [v0.13.0] — 2026-11-28
 
 ### ⚡ Improvements
 
@@ -17,6 +17,10 @@ All notable changes to this project will be documented in this file. It uses the
     level. It also compares values in slices and arrays. Much of the logic is
     borrowed from `reflect.DeepEqual`. Thanks to @ondrejsvojse for reporting
     the nested numeric issue (#32)!
+
+### ⬆️ Dependency Updates
+
+*   Regenerated Stringer code with golang.org/x/tools/cmd/stringer@v0.53.0.
 
   [v0.13.0]: https://github.com/theory/jsonpath/compare/v0.12.3...v0.13.0
 

@@ -21,9 +21,9 @@ const _CompOp_name = "==!=<><=>="
 var _CompOp_index = [...]uint8{0, 2, 4, 5, 6, 8, 10}
 
 func (i CompOp) String() string {
-	i -= 1
-	if i >= CompOp(len(_CompOp_index)-1) {
-		return "CompOp(" + strconv.FormatInt(int64(i+1), 10) + ")"
+	idx := int(i) - 1
+	if i < 1 || idx >= len(_CompOp_index)-1 {
+		return "CompOp(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _CompOp_name[_CompOp_index[i]:_CompOp_index[i+1]]
+	return _CompOp_name[_CompOp_index[idx]:_CompOp_index[idx+1]]
 }

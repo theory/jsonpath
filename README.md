@@ -1,7 +1,7 @@
 RFC 9535 JSONPath in Go
 =======================
 
-[![⚖️ MIT]][mit] [![📚 Docs]][docs] [![🛠️ Build Status]][ci] [![📊 Coverage]][cov]
+[![⚖️ MIT]][mit] [![📚 Docs]][docs] [![🛠️ Build Status]][ci] [![📊 Coverage]][cov] [![❤️ No LLM]][llm]
 
 The jsonpath package provides [RFC 9535 JSONPath] functionality in Go.
 It operates on any type of slice or string-keyed map.
@@ -76,3 +76,6 @@ Copyright © 2024-2026 David E. Wheeler
     "RFC 9535 JSONPath: Query Expressions for JSON"
   [Playground]: https://theory.github.io/jsonpath/ "Go JSONPath Playground"
   [Zig Code of Conduct]: https://ziglang.org/code-of-conduct/
+  [❤️ No LLM]: https://img.shields.io/badge/human-❤%EF%B8%8F_No_LLM_%2f_No_AI-blue.svg
+    "❤️ Strict No LLM/No AI Policy"
+  [llm]: #strict-no-llmno-ai-policy "❤️ Strict No LLM/No AI Policy"

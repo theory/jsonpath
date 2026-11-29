@@ -18,11 +18,11 @@ const _FuncType_name = "ValueNodesLogical"
 var _FuncType_index = [...]uint8{0, 5, 10, 17}
 
 func (i FuncType) String() string {
-	i -= 1
-	if i >= FuncType(len(_FuncType_index)-1) {
-		return "FuncType(" + strconv.FormatInt(int64(i+1), 10) + ")"
+	idx := int(i) - 1
+	if i < 1 || idx >= len(_FuncType_index)-1 {
+		return "FuncType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _FuncType_name[_FuncType_index[i]:_FuncType_index[i+1]]
+	return _FuncType_name[_FuncType_index[idx]:_FuncType_index[idx+1]]
 }
 func _() {
 	// An "invalid array index" compiler error signifies that the constant values have changed.
@@ -37,8 +37,9 @@ const _LogicalType_name = "falsetrue"
 var _LogicalType_index = [...]uint8{0, 5, 9}
 
 func (i LogicalType) String() string {
-	if i >= LogicalType(len(_LogicalType_index)-1) {
+	idx := int(i) - 0
+	if i < 0 || idx >= len(_LogicalType_index)-1 {
 		return "LogicalType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _LogicalType_name[_LogicalType_index[i]:_LogicalType_index[i+1]]
+	return _LogicalType_name[_LogicalType_index[idx]:_LogicalType_index[idx+1]]
 }
