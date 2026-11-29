@@ -4,4 +4,4 @@ go 1.27
 
 toolchain go1.27.1
 
-require github.com/theory/jsonpath v0.13.0
+require github.com/theory/jsonpath v0.13.1
