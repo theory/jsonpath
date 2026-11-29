@@ -22,9 +22,9 @@ jobs:
         run: make test-all
       - name: Setup TinyGo
         uses: acifani/setup-tinygo@v3
-        with: { tinygo-version: 0.41.1 }
+        with: { tinygo-version: 0.44.0 }
       - name: Test WASM
-        if: matrix.go != '1.27'
+        if: matrix.go != '1.24' && matrix.go != '1.23'
         run: make wasm
   lint:
     name: 📊 Lint and Cover
