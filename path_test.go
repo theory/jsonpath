@@ -672,32 +672,56 @@ func TestFilterFunctionWithMissingMember(t *testing.T) {
 	for _, tc := range []struct {
 		test  string
 		query string
+		from  any
 		exp   string
 	}{
 		{
 			test:  "search",
 			query: `$[?search(@.a, 'y')]`,
+			from:  data,
 			exp:   `[{"a":"yes"}]`,
 		},
 		{
 			test:  "search_null",
 			query: `$[?search(@.c, 'xxx')]`,
+			from:  data,
 			exp:   `[]`,
 		},
 		{
 			test:  "match",
 			query: `$[?match(@.a, 'yes')]`,
+			from:  data,
 			exp:   `[{"a":"yes"}]`,
 		},
 		{
 			test:  "match_null",
 			query: `$[?match(@.c, 'xxx')]`,
+			from:  data,
 			exp:   `[]`,
 		},
 		{
 			test:  "search_in_logical_or",
 			query: `$[?search(@.a, 'y') || @.b == 1]`,
+			from:  data,
 			exp:   `[{"a":"yes"},{"b":1,"c":null}]`,
+		},
+		{
+			test:  "missing_second_match_arg",
+			query: `$[?match('b', @.a)]`,
+			from:  true,
+			exp:   `[]`,
+		},
+		{
+			test:  "missing_second_search_arg",
+			query: `$[?search('b', @.a)]`,
+			from:  true,
+			exp:   `[]`,
+		},
+		{
+			test:  "missing_regex_member",
+			query: `$[?search(@.x, @.a)]`,
+			from:  true,
+			exp:   `[]`,
 		},
 	} {
 		t.Run(tc.test, func(t *testing.T) {

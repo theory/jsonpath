@@ -136,18 +136,19 @@ func checkMatchArgs(args []spec.FuncExprArg) error {
 }
 
 // matchFunc implements the [RFC 9535]-standard match function. If jv[0] and
-// jv[1] evaluate to strings, the second is compiled into a regular expression with
-// implied \A and \z anchors and used to match the first, returning LogicalTrue for
-// a match and LogicalFalse for no match. Returns LogicalFalse if either jv value
-// is not a string or if jv[1] fails to compile.
+// jv[1] evaluate to strings, the second is compiled into a regular expression
+// with implied \A and \z anchors and used to match the first, returning
+// LogicalTrue for a match and LogicalFalse for no match. Returns LogicalFalse
+// if either jv value is not a string or if jv[1] fails to compile.
 func matchFunc(jv []spec.PathValue) spec.PathValue {
 	v := spec.ValueFrom(jv[0])
-	if v == nil {
+	r := spec.ValueFrom(jv[1])
+	if v == nil || r == nil {
 		return spec.LogicalFalse
 	}
 	if v, ok := v.Value().(string); ok {
-		if r, ok := spec.ValueFrom(jv[1]).Value().(string); ok {
-			if rc := compileRegex(`\A` + r + `\z`); rc != nil {
+		if re, ok := r.Value().(string); ok {
+			if rc := compileRegex(`\A` + re + `\z`); rc != nil {
 				return spec.Logical(rc.MatchString(v))
 			}
 		}
@@ -173,19 +174,20 @@ func checkSearchArgs(args []spec.FuncExprArg) error {
 	return nil
 }
 
-// searchFunc implements the [RFC 9535]-standard search function. If both jv[0]
-// and jv[1] contain strings, the latter is compiled into a regular expression and used
-// to match the former, returning LogicalTrue for a match and LogicalFalse for no
-// match. Returns LogicalFalse if either value is not a string, or if jv[1]
-// fails to compile.
+// searchFunc implements the [RFC 9535]-standard search function. If both
+// jv[0] and jv[1] contain strings, the latter is compiled into a regular
+// expression and used to match the former, returning LogicalTrue for a match
+// and LogicalFalse for no match. Returns LogicalFalse if either value is not
+// a string, or if jv[1] fails to compile.
 func searchFunc(jv []spec.PathValue) spec.PathValue {
 	v := spec.ValueFrom(jv[0])
-	if v == nil {
+	r := spec.ValueFrom(jv[1])
+	if v == nil || r == nil {
 		return spec.LogicalFalse
 	}
 	if val, ok := v.Value().(string); ok {
-		if r, ok := spec.ValueFrom(jv[1]).Value().(string); ok {
-			if rc := compileRegex(r); rc != nil {
+		if re, ok := r.Value().(string); ok {
+			if rc := compileRegex(re); rc != nil {
 				return spec.Logical(rc.MatchString(val))
 			}
 		}
