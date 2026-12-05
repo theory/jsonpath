@@ -271,8 +271,14 @@ func parseSlice(lex *lexer, tok token) (spec.SliceSelector, error) {
 		// What's next?
 		next := lex.skipBlankSpace()
 		if next == ']' || next == ',' {
+			if i == len(args) {
+				return spec.SliceSelector{}, unexpected(tok)
+			}
 			// We've reached the end.
 			return spec.Slice(args[0], args[1], args[2]), nil
+		}
+		if tok.tok == integer && next != ':' {
+			return spec.SliceSelector{}, unexpected(lex.scan())
 		}
 		tok = lex.scan()
 	}

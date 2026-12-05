@@ -1233,6 +1233,21 @@ func TestParseSelectors(t *testing.T) {
 			err:  `jsonpath: unexpected identifier at position 4`,
 		},
 		{
+			test: "slice_extra_colon",
+			path: `$[:::]`,
+			err:  `jsonpath: unexpected ':' at position 5`,
+		},
+		{
+			test: "slice_missing_colon",
+			path: `$[1:2 3]`,
+			err:  `jsonpath: unexpected integer at position 7`,
+		},
+		{
+			test: "slice_extra_colon_after_end",
+			path: `$[-1:1::]`,
+			err:  `jsonpath: unexpected ':' at position 8`,
+		},
+		{
 			test: "slice_four_parts",
 			path: `$[0:0:0:0]`,
 			err:  `jsonpath: unexpected integer at position 9`,
