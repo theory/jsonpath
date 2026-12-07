@@ -416,6 +416,12 @@ func TestScanNumber(t *testing.T) {
 			num:  float64(0e12),
 		},
 		{
+			test: "zero_uppercase_exp",
+			in:   "0E12",
+			tok:  token{number, "0E12", 0},
+			num:  float64(0e12),
+		},
+		{
 			test: "numb_exp",
 			in:   "42E124",
 			tok:  token{number, "42E124", 0},

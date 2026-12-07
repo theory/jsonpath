@@ -7,6 +7,15 @@ All notable changes to this project will be documented in this file. It uses the
   [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
     "Semantic Versioning 2.0.0"
 
+## [v0.13.2] — Unreleased
+
+### 🐞 Bug Fixes
+
+*   Fixed rejection of uppercase `E` for exponents. Thanks to Anamul Hoque
+    Emtiaj for the report (#42) and Mausumi Ghadei for the fix (#49).
+
+  [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
+
 ## [v0.13.1] — 2026-11-29
 
 ### 🐞 Bug Fixes
@@ -14,7 +23,7 @@ All notable changes to this project will be documented in this file. It uses the
 *   Fixed nil pointer dereference panic when using functions passed a nil
     regular expression. Thanks to Anamul Hoque Emtiaj for the report.
 
-  [v0.13.1]: https://github.com/theory/jsonpath/compare/v0.12.3...v0.13.1
+  [v0.13.1]: https://github.com/theory/jsonpath/compare/v0.13.0...v0.13.1
 
 ## [v0.13.0] — 2026-11-28
 

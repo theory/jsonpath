@@ -285,7 +285,7 @@ func (lex *lexer) scanNumber() token {
 	switch lex.r {
 	case '0':
 		next := lex.next()
-		if next != '.' && next != 'e' {
+		if next != '.' && next != 'e' && next != 'E' {
 			if isDigit(next) {
 				// No leading zeros for integers.
 				return lex.errToken(startPos, "invalid number literal")
@@ -341,10 +341,10 @@ func (lex *lexer) scanNumber() token {
 }
 
 // scanExponent scans the exponent part of a decimal number. lex.r should be
-// set to 'e' and expect to be followed by an optional '-' or '+' and then one
-// or more digits.
+// set to 'e' or 'E' and expect to be followed by an optional '-' or '+' and
+// then one or more digits.
 func (lex *lexer) scanExponent(startPos int) token {
-	// Parse exponent: "e" [ "-" / "+" ] 1*DIGIT
+	// Parse exponent: ("e" / "E") [ "-" / "+" ] 1*DIGIT
 	switch lex.next() {
 	case '-', '+':
 		if !isDigit(lex.next()) {
