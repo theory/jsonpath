@@ -247,15 +247,21 @@ func parsePathInt(tok token) (int64, error) {
 // parseSlice parses a slice selector, <start>:<end>:<step>. Returns the
 // parsed SliceSelector.
 func parseSlice(lex *lexer, tok token) (spec.SliceSelector, error) {
-	var args [3]any
+	const argLen = 3
+	var args [argLen]any
 
 	// Parse the three parts: start, end, and step.
 	i := 0
-	for i < 3 {
+Slice:
+	for i < argLen {
 		switch tok.tok {
 		case ':':
 			// Skip to the next index.
 			i++
+			if i == argLen {
+				// Too many colons, error.
+				break Slice
+			}
 		case integer:
 			// Parse the integer.
 			num, err := parsePathInt(tok)
@@ -264,8 +270,8 @@ func parseSlice(lex *lexer, tok token) (spec.SliceSelector, error) {
 			}
 			args[i] = int(num)
 		default:
-			// Nothing else allowed.
-			return spec.SliceSelector{}, unexpected(tok)
+			// Nothing else allowed, error.
+			break Slice
 		}
 
 		// What's next?
@@ -273,6 +279,10 @@ func parseSlice(lex *lexer, tok token) (spec.SliceSelector, error) {
 		if next == ']' || next == ',' {
 			// We've reached the end.
 			return spec.Slice(args[0], args[1], args[2]), nil
+		}
+		if tok.tok == integer && next != ':' {
+			// Nothing else allowed, error.
+			return spec.SliceSelector{}, unexpected(lex.scan())
 		}
 		tok = lex.scan()
 	}
