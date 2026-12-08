@@ -16,6 +16,9 @@ All notable changes to this project will be documented in this file. It uses the
 *   Fixed parsing of invalid slices to properly raise an error. Thanks to
     Anamul Hoque Emtiaj for the report (#41) and Mausumi Ghadei for the fix
     (#50).
+*   Fixed the missing recognition of `true`, `false` and `null` as valid
+    selector names for descendants selectors (e.g., `$..true`). Thanks to
+    Anamul Hoque Emtiaj for the report (#40).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
 

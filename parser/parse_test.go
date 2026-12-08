@@ -150,6 +150,21 @@ func TestParseSimple(t *testing.T) {
 			),
 		},
 		{
+			test: "true_for_desc_name",
+			path: "$..true",
+			exp:  spec.Query(true, spec.Descendant(spec.Name("true"))),
+		},
+		{
+			test: "false_for_desc_name",
+			path: "$..false",
+			exp:  spec.Query(true, spec.Descendant(spec.Name("false"))),
+		},
+		{
+			test: "null_for_desc_name",
+			path: "$..null",
+			exp:  spec.Query(true, spec.Descendant(spec.Name("null"))),
+		},
+		{
 			test: "true_for_name",
 			path: `$.true`,
 			exp: spec.Query(
@@ -263,6 +278,48 @@ func TestParseFilter(t *testing.T) {
 			query: "$.x",
 			filter: spec.Filter(spec.And(
 				spec.Existence(spec.Query(true, spec.Child(spec.Name("x")))),
+			)),
+		},
+		{
+			test:  "root_name_true_exists",
+			query: "$.true",
+			filter: spec.Filter(spec.And(
+				spec.Existence(spec.Query(true, spec.Child(spec.Name("true")))),
+			)),
+		},
+		{
+			test:  "root_name_false_exists",
+			query: "$.false",
+			filter: spec.Filter(spec.And(
+				spec.Existence(spec.Query(true, spec.Child(spec.Name("false")))),
+			)),
+		},
+		{
+			test:  "root_name_null_exists",
+			query: "$.null",
+			filter: spec.Filter(spec.And(
+				spec.Existence(spec.Query(true, spec.Child(spec.Name("null")))),
+			)),
+		},
+		{
+			test:  "root_name_true_desc_exists",
+			query: "$..true",
+			filter: spec.Filter(spec.And(
+				spec.Existence(spec.Query(true, spec.Descendant(spec.Name("true")))),
+			)),
+		},
+		{
+			test:  "root_name_false_desc_exists",
+			query: "$..false",
+			filter: spec.Filter(spec.And(
+				spec.Existence(spec.Query(true, spec.Descendant(spec.Name("false")))),
+			)),
+		},
+		{
+			test:  "root_name_null_desc_exists",
+			query: "$..null",
+			filter: spec.Filter(spec.And(
+				spec.Existence(spec.Query(true, spec.Descendant(spec.Name("null")))),
 			)),
 		},
 		{

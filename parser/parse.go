@@ -134,7 +134,7 @@ func (p *parser) parseDescendant() (*spec.Segment, error) {
 			return nil, err
 		}
 		return spec.Descendant(selectors...), nil
-	case identifier:
+	case identifier, boolTrue, boolFalse, jsonNull:
 		return spec.Descendant(spec.Name(tok.val)), nil
 	case '*':
 		return spec.Descendant(spec.Wildcard()), nil
