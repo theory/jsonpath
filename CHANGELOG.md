@@ -19,6 +19,9 @@ All notable changes to this project will be documented in this file. It uses the
 *   Fixed the missing recognition of `true`, `false` and `null` as valid
     selector names for descendants selectors (e.g., `$..true`). Thanks to
     Anamul Hoque Emtiaj for the report (#40).
+*   Fixed failure to parse a path expression with spaces (e.g., `@ .x`) on the
+    right hand side of a filter expression. Thanks to Anamul Hoque Emtiaj for
+    the report (#43).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
 

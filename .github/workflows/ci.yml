@@ -1,7 +1,7 @@
 name: ✅ Test and Lint
 on:
   push:
-    branches-ignore: [wip/**]
+    branches: [main, wip/**]
   pull_request:
 jobs:
   build:

@@ -706,6 +706,7 @@ func parseCompOp(lex *lexer) (spec.CompOp, error) {
 // parseSingularQuery parses a [spec.SingularQueryExpr] (singular-query) from
 // lex. A singular query consists only of single-selector nodes.
 func parseSingularQuery(startToken token, lex *lexer) (*spec.SingularQueryExpr, error) {
+	lex.skipBlankSpace()
 	selectors := []spec.Selector{}
 	for {
 		switch lex.r {

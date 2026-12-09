@@ -881,6 +881,28 @@ func TestParseFilter(t *testing.T) {
 			),
 		},
 		{
+			test:  "name_space_lhs",
+			query: `$ .b == 42`,
+			filter: spec.Filter(spec.And(
+				spec.Comparison(
+					spec.SingularQuery(true, spec.Name("b")),
+					spec.EqualTo,
+					spec.Literal(int64(42)),
+				),
+			)),
+		},
+		{
+			test:  "name_space_rhs",
+			query: `42 == $ .b`,
+			filter: spec.Filter(spec.And(
+				spec.Comparison(
+					spec.Literal(int64(42)),
+					spec.EqualTo,
+					spec.SingularQuery(true, spec.Name("b")),
+				),
+			)),
+		},
+		{
 			test:  "invalid_logical_or",
 			query: `(@["x", 1] || hi)`,
 			err:   `jsonpath: unexpected identifier at position 15`,
