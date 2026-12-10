@@ -22,6 +22,10 @@ All notable changes to this project will be documented in this file. It uses the
 *   Fixed failure to parse a path expression with spaces (e.g., `@ .x`) on the
     right hand side of a filter expression. Thanks to Anamul Hoque Emtiaj for
     the report (#43).
+*   An attempt to invert a filter function that cannot return a boolean result
+    to return a compile error. Expressions such as `$[?!length(@)]` and
+   `$[?!value(@)]` will be rejected. Thanks to Anamul Hoque Emtiaj for the
+    report (#44).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
 

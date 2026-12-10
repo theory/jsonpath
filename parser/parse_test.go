@@ -1062,6 +1062,26 @@ func TestParseFilter(t *testing.T) {
 			query: `42 == $.42`,
 			err:   `jsonpath: unexpected integer at position 9`,
 		},
+		{
+			test:  "length_not_boolean",
+			query: `length(@)`,
+			err:   `jsonpath: missing comparison to function result at position 10`,
+		},
+		{
+			test:  "value_not_boolean",
+			query: `value(@)`,
+			err:   `jsonpath: missing comparison to function result at position 9`,
+		},
+		{
+			test:  "length_not_not_boolean",
+			query: `!length(@)`,
+			err:   `jsonpath: cannot invert result of Value function at position 1`,
+		},
+		{
+			test:  "value_not_not_boolean",
+			query: `!value(@)`,
+			err:   `jsonpath: cannot invert result of Value function at position 1`,
+		},
 	} {
 		t.Run(tc.test, func(t *testing.T) {
 			t.Parallel()

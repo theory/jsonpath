@@ -382,6 +382,11 @@ func (p *parser) parseBasicExpr() (spec.BasicExpr, error) {
 			if err != nil {
 				return nil, err
 			}
+			if !f.ConvertsTo(spec.FuncLogical) {
+				return nil, makeError(
+					tok, fmt.Sprintf("cannot invert result of %v function", f.ResultType()),
+				)
+			}
 			return spec.NotFunction(f), nil
 		}
 
