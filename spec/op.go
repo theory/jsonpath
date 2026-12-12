@@ -87,11 +87,11 @@ func (ce *CompExpr) testFilter(current, root any) bool {
 	case LessThan:
 		return sameType(left, right) && lessThan(left, right)
 	case GreaterThan:
-		return sameType(left, right) && !lessThan(left, right) && !equalTo(left, right)
+		return sameType(left, right) && lessThan(right, left)
 	case LessThanEqualTo:
-		return sameType(left, right) && (lessThan(left, right) || equalTo(left, right))
+		return (sameType(left, right) && lessThan(left, right)) || equalTo(left, right)
 	case GreaterThanEqualTo:
-		return sameType(left, right) && !lessThan(left, right)
+		return (sameType(left, right) && lessThan(right, left)) || equalTo(left, right)
 	default:
 		panic(fmt.Sprintf("Unknown operator %v", ce.op))
 	}
