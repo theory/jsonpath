@@ -3,6 +3,7 @@ package parser
 import (
 	"errors"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -1697,6 +1698,51 @@ func TestParseLiteral(t *testing.T) {
 				r.EqualError(err, tc.err)
 				r.ErrorIs(err, ErrPathParse)
 			}
+		})
+	}
+}
+
+func TestParseNestingDepth(t *testing.T) {
+	t.Parallel()
+	reg := registry.New()
+
+	for _, tc := range []struct {
+		test  string
+		open  string
+		close string
+	}{
+		{test: "filters", open: "@[?", close: "]"},
+		{test: "descendant_filters", open: "@..[?", close: "]"},
+		{test: "parens", open: "(", close: ")"},
+		{test: "not_parens", open: "!(", close: ")"},
+		{test: "functions", open: "length(", close: ")"},
+	} {
+		t.Run(tc.test, func(t *testing.T) {
+			t.Parallel()
+			a := assert.New(t)
+			r := require.New(t)
+
+			query := func(depth int) string {
+				// The outermost filter itself counts as one level.
+				inner := strings.Repeat(tc.open, depth-1) + "@" + strings.Repeat(tc.close, depth-1)
+				if tc.test == "functions" {
+					inner += "==1"
+				}
+				return "$[?" + inner + "]"
+			}
+
+			// Maximum depth is fine.
+			_, err := Parse(reg, query(maxNestingDepth))
+			r.NoError(err)
+
+			// One more is an error.
+			_, err = Parse(reg, query(maxNestingDepth+1))
+			r.ErrorIs(err, ErrPathParse)
+			a.Contains(err.Error(), "exceeded maximum nesting depth of 128")
+
+			// Very deep nesting must fail without exhausting the stack.
+			_, err = Parse(reg, query(1_000_000))
+			r.ErrorIs(err, ErrPathParse)
 		})
 	}
 }

@@ -15,6 +15,12 @@ import (
 // ErrPathParse errors are returned for path parse errors.
 var ErrPathParse = errors.New("jsonpath")
 
+// maxNestingDepth is the maximum nesting depth of filter expressions,
+// parenthesized expressions, and function calls in a single path query.
+// Deeper queries are rejected to prevent stack exhaustion, which the Go
+// runtime treats as a fatal error that cannot be recovered.
+const maxNestingDepth = 128
+
 func makeError(tok token, msg string) error {
 	return fmt.Errorf("%w: %v at position %v", ErrPathParse, msg, tok.pos+1)
 }
@@ -31,16 +37,33 @@ func unexpected(tok token) error {
 }
 
 type parser struct {
-	lex *lexer
-	reg *registry.Registry
+	lex   *lexer
+	reg   *registry.Registry
+	depth int
 }
+
+// enter increments the nesting depth and returns an error if it exceeds
+// maxNestingDepth. Callers must defer a call to leave when enter succeeds.
+func (p *parser) enter() error {
+	p.depth++
+	if p.depth > maxNestingDepth {
+		return fmt.Errorf(
+			"%w: exceeded maximum nesting depth of %v at position %v",
+			ErrPathParse, maxNestingDepth, p.lex.rPos+1,
+		)
+	}
+	return nil
+}
+
+// leave decrements the nesting depth.
+func (p *parser) leave() { p.depth-- }
 
 // Parse parses path, a JSONPath query string, into a [spec.PathQuery].
 // Returns a [ErrPathParse] on parse failure.
 func Parse(reg *registry.Registry, path string) (*spec.PathQuery, error) {
 	lex := newLexer(path)
 	tok := lex.scan()
-	p := parser{lex, reg}
+	p := parser{lex: lex, reg: reg}
 
 	switch tok.tok {
 	case '$':
@@ -305,6 +328,11 @@ func (p *parser) parseFilter() (*spec.FilterSelector, error) {
 // made up of one or more [LogicalAndExpr] (logical-and-expr) separated by
 // "||".
 func (p *parser) parseLogicalOrExpr() (spec.LogicalOr, error) {
+	if err := p.enter(); err != nil {
+		return nil, err
+	}
+	defer p.leave()
+
 	lex := p.lex
 	ands := []spec.LogicalAnd{}
 	land, err := p.parseLogicalAndExpr()
@@ -517,6 +545,11 @@ func (p *parser) parseNotParenExpr() (*spec.NotParenExpr, error) {
 // token naming the function. Returns an error if the function is not found in
 // the registry or if arguments are invalid for the function.
 func (p *parser) parseFunction(tok token) (*spec.FuncExpr, error) {
+	if err := p.enter(); err != nil {
+		return nil, err
+	}
+	defer p.leave()
+
 	function := p.reg.Get(tok.val)
 	if function == nil {
 		return nil, makeError(tok, fmt.Sprintf("unknown function %v()", tok.val))

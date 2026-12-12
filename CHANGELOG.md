@@ -26,6 +26,10 @@ All notable changes to this project will be documented in this file. It uses the
     to return a compile error. Expressions such as `$[?!length(@)]` and
    `$[?!value(@)]` will be rejected. Thanks to Anamul Hoque Emtiaj for the
     report (#44).
+*   Fixed a fatal stack overflow when parsing deeply nested queries. Queries
+    that nest filters, parenthesized expressions, or function calls more than
+    128 levels deep now return a parse error instead of crashing the process.
+    Thanks to Anamul Hoque Emtiaj for the report (#47).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
 
