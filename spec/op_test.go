@@ -539,6 +539,43 @@ func TestComparisonExpr(t *testing.T) {
 			expect:  []bool{false, true, false, true, false, true},
 			str:     `__val(@["y"]) %v __val(@["x"])`,
 		},
+		{
+			test:    "query_both_missing",
+			left:    SingularQuery(false, Name("a")),
+			right:   SingularQuery(false, Name("b")),
+			current: map[string]any{},
+			expect:  []bool{true, false, false, false, true, true},
+			str:     `@["a"] %v @["b"]`,
+		},
+		{
+			test:    "query_one_missing",
+			left:    SingularQuery(false, Name("a")),
+			right:   SingularQuery(false, Name("b")),
+			current: map[string]any{"a": 1},
+			expect:  []bool{false, true, false, false, false, false},
+			str:     `@["a"] %v @["b"]`,
+		},
+		{
+			test:   "literal_bools_ne",
+			left:   Literal(true),
+			right:  Literal(false),
+			expect: []bool{false, true, false, false, false, false},
+			str:    "true %v false",
+		},
+		{
+			test:   "literal_bools_eq",
+			left:   Literal(true),
+			right:  Literal(true),
+			expect: []bool{true, false, false, false, true, true},
+			str:    "true %v true",
+		},
+		{
+			test:   "literal_nulls_eq",
+			left:   Literal(nil),
+			right:  Literal(nil),
+			expect: []bool{true, false, false, false, true, true},
+			str:    "null %v null",
+		},
 	} {
 		t.Run(tc.test, func(t *testing.T) {
 			t.Parallel()

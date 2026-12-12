@@ -26,8 +26,16 @@ All notable changes to this project will be documented in this file. It uses the
     to return a compile error. Expressions such as `$[?!length(@)]` and
    `$[?!value(@)]` will be rejected. Thanks to Anamul Hoque Emtiaj for the
     report (#44).
+*   Fixed the `<=`, `>=`, and `>` comparison operators to follow the
+    definitions in [RFC 9535 Section 2.3.5.2.2]. `<=` and `>=` now return true
+    when both sides are equal but not ordered, such as two missing values
+    (`$[?@.a <= @.b]` on `[{}]`), and `>` and `>=` no longer return true for
+    values that are unequal but not ordered, such as booleans
+    (`$[?true > false]`). Thanks to Anamul Hoque Emtiaj for the report (#45).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
+  [RFC 9535 Section 2.3.5.2.2]: https://www.rfc-editor.org/rfc/rfc9535#section-2.3.5.2.2
+    "RFC 9535 JSONPath: Comparisons"
 
 ## [v0.13.1] — 2026-11-29
 
