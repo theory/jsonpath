@@ -492,6 +492,20 @@ func TestRegexFuncs(t *testing.T) {
 			match:  false,
 			search: false,
 		},
+		{
+			test:   "literal_caret",
+			input:  spec.Value("^x$"),
+			regex:  spec.Value("^x$"),
+			match:  true,
+			search: true,
+		},
+		{
+			test:   "match_full_alternate",
+			input:  spec.Value("abx"),
+			regex:  spec.Value("ab|xy"),
+			match:  false,
+			search: true,
+		},
 	} {
 		t.Run(tc.test, func(t *testing.T) {
 			t.Parallel()

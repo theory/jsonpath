@@ -148,7 +148,7 @@ func matchFunc(jv []spec.PathValue) spec.PathValue {
 	}
 	if v, ok := v.Value().(string); ok {
 		if re, ok := r.Value().(string); ok {
-			if rc := compileRegex(`\A` + re + `\z`); rc != nil {
+			if rc := compileRegex(re, true); rc != nil {
 				return spec.Logical(rc.MatchString(v))
 			}
 		}
@@ -187,7 +187,7 @@ func searchFunc(jv []spec.PathValue) spec.PathValue {
 	}
 	if val, ok := v.Value().(string); ok {
 		if re, ok := r.Value().(string); ok {
-			if rc := compileRegex(re); rc != nil {
+			if rc := compileRegex(re, false); rc != nil {
 				return spec.Logical(rc.MatchString(val))
 			}
 		}
@@ -200,7 +200,7 @@ func searchFunc(jv []spec.PathValue) spec.PathValue {
 // replaced with "[^\n\r]". This sadly requires compiling the regex twice:
 // once to produce an AST to replace "." nodes, and a second time for the
 // final regex.
-func compileRegex(str string) *regexp.Regexp {
+func compileRegex(str string, anchor bool) *regexp.Regexp {
 	// First compile AST and replace "." with [^\n\r].
 	// https://www.rfc-editor.org/rfc/rfc9485.html#name-pcre-re2-and-ruby-regexps
 	r, err := syntax.Parse(str, syntax.Perl|syntax.DotNL)
@@ -209,21 +209,37 @@ func compileRegex(str string) *regexp.Regexp {
 		return nil
 	}
 
-	replaceDot(r)
+	iRegexp(r)
+	if anchor {
+		re, _ := regexp.Compile(`\A(?:` + r.String() + `)\z`)
+		return re
+	}
 	re, _ := regexp.Compile(r.String())
 	return re
 }
 
 //nolint:gochecknoglobals
-var clrf, _ = syntax.Parse("[^\n\r]", syntax.Perl)
+var (
+	clrf, _   = syntax.Parse("[^\n\r]", syntax.Perl)
+	caret, _  = syntax.Parse(`\^`, syntax.Perl)
+	dollar, _ = syntax.Parse(`\$`, syntax.Perl)
+)
 
-// replaceDot recurses re to replace all "." nodes with "[^\n\r]" nodes.
-func replaceDot(re *syntax.Regexp) {
-	if re.Op == syntax.OpAnyChar {
+// iRegexp recurses re to replace all:
+//   - "." nodes with "[^\n\r]" nodes
+//   - "^" nodes with "\^" nodes
+//   - "$" nodes with "\$" nodes
+func iRegexp(re *syntax.Regexp) {
+	switch re.Op {
+	case syntax.OpAnyChar:
 		*re = *clrf
-	} else {
+	case syntax.OpBeginText:
+		*re = *caret
+	case syntax.OpEndText:
+		*re = *dollar
+	default:
 		for _, re := range re.Sub {
-			replaceDot(re)
+			iRegexp(re)
 		}
 	}
 }

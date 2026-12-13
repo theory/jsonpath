@@ -37,10 +37,19 @@ All notable changes to this project will be documented in this file. It uses the
 *   Fixed normalized paths to escape the control characters U+0010 through
     U+001F as `\u0010` through `\u001f` rather than raw characters, as
     required by [RFC 9535]. Thanks to @Jetttyy777 for the PR (#56).
+*   Fixed the handling of `^` and `$` in regular expressions to behave as
+    normal characters, not start and end of text, per the I-Regexp spec.
+    Found via [jsonpath-compliance-test-suite@02b298b].
+*   Fixed the behavior of `match()` to anchor all alternatives in the regular
+    expression between the start end end of the text. In other words,
+    `match("ab|xy")` previously executed as `\Aab|xy\z` but now executes as
+    `\A(?:ab|xy)\z`. Found via [jsonpath-compliance-test-suite@e066b04].
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
   [RFC 9535]: https://www.rfc-editor.org/rfc/rfc9535.html
     "RFC 9535 JSONPath: Query Expressions for JSON"
+  [jsonpath-compliance-test-suite@02b298b]: https://github.com/jsonpath-standard/jsonpath-compliance-test-suite/commit/02b298b
+  [jsonpath-compliance-test-suite@e066b04]: https://github.com/jsonpath-standard/jsonpath-compliance-test-suite/commit/[jsonpath-compliance-test-suite@4a57124]: https://github.com/jsonpath-standard/jsonpath-compliance-test-suite/commit/4a57124
 
 ## [v0.13.1] — 2026-11-29
 
