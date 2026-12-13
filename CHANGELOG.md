@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file. It uses the
 
 ## [v0.13.2] — Unreleased
 
+### ⚡ Improvements
+
+*   Improved and greatly simplified filter comparison execution to require far
+    fewer steps, return sooner for invalid comparisons, and to adhere more
+    closely to [RFC 9535] (#57).
+
 ### 🐞 Bug Fixes
 
 *   Fixed rejection of uppercase `E` for exponents. Thanks to Anamul Hoque
@@ -26,8 +32,12 @@ All notable changes to this project will be documented in this file. It uses the
     to return a compile error. Expressions such as `$[?!length(@)]` and
    `$[?!value(@)]` will be rejected. Thanks to Anamul Hoque Emtiaj for the
     report (#44).
+*   Fixed incorrect results comparing missing and boolean values in filters.
+    Thanks to Anamul Hoque Emtiaj for the report (#45).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
+  [RFC 9535]: https://www.rfc-editor.org/rfc/rfc9535.html
+    "RFC 9535 JSONPath: Query Expressions for JSON"
 
 ## [v0.13.1] — 2026-11-29
 

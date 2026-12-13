@@ -445,12 +445,12 @@ func TestFilterQuery(t *testing.T) {
 	}
 }
 
-func newTrueFunc() *FuncExtension {
+func newBoolFunc(result bool) *FuncExtension {
 	return Extension(
-		"__true",
+		"__bool",
 		FuncLogical,
 		func([]FuncExprArg) error { return nil },
-		func([]PathValue) PathValue { return LogicalTrue },
+		func([]PathValue) PathValue { return Logical(result) },
 	)
 }
 
@@ -587,12 +587,12 @@ func TestFuncExpr(t *testing.T) {
 			str:     `__mk_nodes()`,
 		},
 		{
-			test:    "__true",
-			fn:      newTrueFunc(),
+			test:    "__bool",
+			fn:      newBoolFunc(true),
 			args:    []FuncExprArg{},
 			exp:     LogicalTrue,
 			logical: true,
-			str:     `__true()`,
+			str:     `__bool()`,
 		},
 		{
 			test:    "__new_type",

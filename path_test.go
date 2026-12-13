@@ -662,7 +662,7 @@ func TestLocatedNodeListIterators(t *testing.T) {
 	)
 }
 
-func TestFilterFunctionWithMissingMember(t *testing.T) {
+func TestFilterWithMissingValues(t *testing.T) {
 	t.Parallel()
 	data := []any{
 		map[string]any{"a": "yes"},
@@ -723,6 +723,18 @@ func TestFilterFunctionWithMissingMember(t *testing.T) {
 			from:  true,
 			exp:   `[]`,
 		},
+		{
+			test:  "missing_values_eq",
+			query: `$[?@.a == @.b]`,
+			from:  []any{map[string]any{}},
+			exp:   `[{}]`,
+		},
+		{
+			test:  "missing_values_le",
+			query: `$[?@.a <= @.b]`,
+			from:  []any{map[string]any{}},
+			exp:   `[{}]`,
+		},
 	} {
 		t.Run(tc.test, func(t *testing.T) {
 			t.Parallel()
@@ -732,7 +744,7 @@ func TestFilterFunctionWithMissingMember(t *testing.T) {
 			path, err := Parse(tc.query)
 			r.NoError(err)
 			var got []byte
-			got, err = json.Marshal(path.Select(data))
+			got, err = json.Marshal(path.Select(tc.from))
 			r.NoError(err)
 			a.JSONEq(tc.exp, string(got))
 		})
@@ -748,4 +760,210 @@ func TestNestedNumbers(t *testing.T) {
 	var v any
 	require.NoError(t, dec.Decode(&v))
 	assert.Equal(t, NodeList{"u1"}, MustParse(`$[?@.a == @.b].id`).Select(v))
+}
+
+func TestSpecComparisonTable(t *testing.T) {
+	t.Parallel()
+	data := map[string]any{
+		"obj": map[string]any{"x": "y"},
+		"arr": []any{2, 3},
+	}
+
+	for _, tc := range []struct {
+		cmp  string
+		exp  bool
+		test string
+	}{
+		// https://www.rfc-editor.org/rfc/rfc9535.html#tbl-comparison
+		{`$.absent1 == $.absent2`, true, "1_empty_node_lists"},
+		{`$.absent1 <= $.absent2`, true, "2_eq_implies_le"},
+		{`$.absent1 <= 'g'`, false, "3_empty_node_list"},
+		{`$.absent1 != $.absent2`, false, "4_empty_node_lists"},
+		{`$.absent != 'g'`, true, "5_empty_node_lists"},
+		{`1 <= 2`, true, "6_numeric_comparison"},
+		{`1 > 2`, false, "7_numeric_comparison"},
+		{`13 == '13'`, false, "8_type_mismatch"},
+		{`'a' <= 'b'`, true, "9_string_comparison"},
+		{`'a' > 'b'`, false, "10_string_comparison"},
+		{`$.obj == $.arr`, false, "11_type_mismatch"},
+		{`$.obj != $.arr`, true, "12_type_mismatch"},
+		{`$.obj == $.obj`, true, "13_object_comparison"},
+		{`$.obj != $.obj`, false, "14_object_comparison"},
+		{`$.arr == $.arr`, true, "15_array_comparison"},
+		{`$.arr != $.arr`, false, "16_array_comparison"},
+		{`$.obj == 17`, false, "17_type_mismatch"},
+		{`$.obj != 17`, true, "18_type_mismatch"},
+		{`$.obj <= $.arr`, false, "19_objects_and_arrays_do_not_offer_lt_comparison"},
+		{`$.obj < $.arr`, false, "20_objects_and_arrays_do_not_offer_lt_comparison"},
+		{`$.obj <= $.obj`, true, "21_le_implies_eq"},
+		{`$.arr <= $.arr`, true, "22_le_implies_eq"},
+		{`1 <= $.arr`, false, "23_arrays_do_not_offer_lt_comparison"},
+		{`1 >= $.arr`, false, "24_arrays_do_not_offer_lt_comparison"},
+		{`1 > $.arr`, false, "25_arrays_do_not_offer_lt_comparison"},
+		{`1 < $.arr`, false, "26_arrays_do_not_offer_lt_comparison"},
+		{`true <= true`, true, "27_le_implies_eq"},
+		{`true > true`, false, "28_booleans_do_not_offer_lt_comparison"},
+	} {
+		t.Run(tc.test, func(t *testing.T) {
+			t.Parallel()
+			a := assert.New(t)
+
+			path := MustParse(fmt.Sprintf("$[?%s]", tc.cmp))
+			a.Equal(tc.exp, len(slices.Collect(path.Select(data).All())) > 0)
+		})
+	}
+}
+
+func TestSpecFilter(t *testing.T) {
+	t.Parallel()
+	aVal := []any{
+		3, 5, 1, 2, 4, 6,
+		map[string]any{"b": "j"},
+		map[string]any{"b": "k"},
+		map[string]any{"b": map[string]any{}},
+		map[string]any{"b": "kilo"},
+	}
+	data := map[string]any{
+		"a": aVal,
+		"o": map[string]any{"p": 1, "q": 2, "r": 3, "s": 5, "t": map[string]any{"u": 6}},
+		"e": "f",
+	}
+
+	for _, tc := range []struct {
+		query     string
+		exp       []any
+		paths     []spec.NormalizedPath
+		test      string
+		unordered bool
+	}{
+		// https://www.rfc-editor.org/rfc/rfc9535.html#tbl-filter
+		{
+			query: `$.a[?@.b == 'kilo']`,
+			exp:   []any{map[string]any{"b": "kilo"}},
+			paths: []spec.NormalizedPath{norm("a", 9)},
+			test:  "1_member_value_comparison",
+		},
+		{
+			query: `$.a[?(@.b == 'kilo')]`,
+			exp:   []any{map[string]any{"b": "kilo"}},
+			paths: []spec.NormalizedPath{norm("a", 9)},
+			test:  "2_equivalent_query_with_enclosing_parentheses",
+		},
+		{
+			query: `$.a[?@>3.5]`,
+			exp:   []any{5, 4, 6},
+			paths: []spec.NormalizedPath{norm("a", 1), norm("a", 4), norm("a", 5)},
+			test:  "3_array_value_comparison",
+		},
+		{
+			query: `$.a[?@.b]`,
+			exp: []any{
+				map[string]any{"b": "j"},
+				map[string]any{"b": "k"},
+				map[string]any{"b": map[string]any{}},
+				map[string]any{"b": "kilo"},
+			},
+			paths: []spec.NormalizedPath{norm("a", 6), norm("a", 7), norm("a", 8), norm("a", 9)},
+			test:  "4_array_value_existence",
+		},
+		{
+			query:     `$[?@.*]`,
+			exp:       []any{data["a"], data["o"]},
+			paths:     []spec.NormalizedPath{norm("a"), norm("o")},
+			test:      "5_existence_of_non_singular_queries",
+			unordered: true,
+		},
+		{
+			query: `$[?@[?@.b]]`,
+			exp:   []any{data["a"]},
+			paths: []spec.NormalizedPath{norm("a")},
+			test:  "6_nested_filter",
+		},
+		{
+			query:     `$.o[?@<3, ?@<3]`,
+			exp:       []any{1, 2, 2, 1},
+			paths:     []spec.NormalizedPath{norm("o", "p"), norm("o", "q"), norm("o", "q"), norm("o", "p")},
+			test:      "7_non_deterministic_ordering",
+			unordered: true,
+		},
+		{
+			query: `$.a[?@<2 || @.b == "k"]`,
+			exp:   []any{1, map[string]any{"b": "k"}},
+			paths: []spec.NormalizedPath{norm("a", 2), norm("a", 7)},
+			test:  "8_array_value_logical_or",
+		},
+		{
+			query: `$.a[?match(@.b, "[jk]")]`,
+			exp:   []any{map[string]any{"b": "j"}, map[string]any{"b": "k"}},
+			paths: []spec.NormalizedPath{norm("a", 6), norm("a", 7)},
+			test:  "9_array_value_regular_expression_match",
+		},
+		{
+			query: `$.a[?search(@.b, "[jk]")]`,
+			exp: []any{
+				map[string]any{"b": "j"},
+				map[string]any{"b": "k"},
+				map[string]any{"b": "kilo"},
+			},
+			paths: []spec.NormalizedPath{norm("a", 6), norm("a", 7), norm("a", 9)},
+			test:  "10_array_value_regular_expression_search",
+		},
+		{
+			query:     `$.o[?@>1 && @<4]`,
+			exp:       []any{2, 3},
+			paths:     []spec.NormalizedPath{norm("o", "q"), norm("o", "r")},
+			test:      "11_12_object_value_logical_and",
+			unordered: true,
+		},
+		{
+			query: `$.o[?@.u || @.x]`,
+			exp:   []any{map[string]any{"u": 6}},
+			paths: []spec.NormalizedPath{norm("o", "t")},
+			test:  "13_object_logical_or",
+		},
+		{
+			query: `$.a[?@.b == $.x]`,
+			exp:   []any{3, 5, 1, 2, 4, 6},
+			paths: []spec.NormalizedPath{
+				norm("a", 0),
+				norm("a", 1),
+				norm("a", 2),
+				norm("a", 3),
+				norm("a", 4),
+				norm("a", 5),
+			},
+			test: "14_comparison_of_queries_with_no_values",
+		},
+		{
+			query: `$.a[?@ == @]`,
+			exp:   aVal,
+			paths: []spec.NormalizedPath{
+				norm("a", 0),
+				norm("a", 1),
+				norm("a", 2),
+				norm("a", 3),
+				norm("a", 4),
+				norm("a", 5),
+				norm("a", 6),
+				norm("a", 7),
+				norm("a", 8),
+				norm("a", 9),
+			},
+			test: "13_comparisons_of_primitive_and_of_structured_values",
+		},
+	} {
+		t.Run(tc.test, func(t *testing.T) {
+			t.Parallel()
+			a := assert.New(t)
+
+			nodes := MustParse(tc.query).SelectLocated(data)
+			if tc.unordered {
+				a.ElementsMatch(tc.exp, slices.Collect(nodes.Nodes()))
+				a.ElementsMatch(tc.paths, slices.Collect(nodes.Paths()))
+			} else {
+				a.Equal(tc.exp, slices.Collect(nodes.Nodes()))
+				a.Equal(tc.paths, slices.Collect(nodes.Paths()))
+			}
+		})
+	}
 }

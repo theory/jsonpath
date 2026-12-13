@@ -10,6 +10,7 @@ import (
 	"unsafe"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCompOp(t *testing.T) {
@@ -246,8 +247,7 @@ func TestEqualTo(t *testing.T) {
 			t.Parallel()
 			a := assert.New(t)
 
-			a.Equal(tc.exp, valueEqualTo(tc.left, tc.right))
-			a.Equal(tc.exp, equalTo(Value(tc.left), Value(tc.right)))
+			a.Equal(tc.exp, equalTo(tc.left, tc.right))
 		})
 	}
 
@@ -255,11 +255,8 @@ func TestEqualTo(t *testing.T) {
 		t.Parallel()
 		a := assert.New(t)
 
-		a.False(valueEqualTo(42, "x"))
-		a.False(valueEqualTo(nil, 42))
-		a.False(equalTo(nil, Value(42)))
-		a.False(equalTo(Value(42), nil))
-		a.False(equalTo(LogicalFalse, LogicalFalse))
+		a.False(equalTo(42, "x"))
+		a.False(equalTo(nil, 42))
 	})
 }
 
@@ -270,59 +267,58 @@ func TestLessThan(t *testing.T) {
 		test  string
 		left  any
 		right any
-		exp   bool
+		exp   int8
 	}{
-		{"int_zeros", 0, 0, false},
-		{"int_zero_one", 0, 1, true},
-		{"int_one_zero", 1, 0, false},
-		{"int8_zeros", 0, 0, false},
-		{"int8_zero_one", 0, 1, true},
-		{"int8_one_zero", 1, 0, false},
-		{"int16_zeros", 0, 0, false},
-		{"int16_zero_one", 0, 1, true},
-		{"int16_one_zero", 1, 0, false},
-		{"int32_zeros", 0, 0, false},
-		{"int32_zero_one", 0, 1, true},
-		{"int32_one_zero", 1, 0, false},
-		{"int64_zeros", 0, 0, false},
-		{"int64_zero_one", 0, 1, true},
-		{"int64_one_zero", 1, 0, false},
-		{"uint_zeros", 0, 0, false},
-		{"uint_zero_one", 0, 1, true},
-		{"uint_one_zero", 1, 0, false},
-		{"uint8_zeros", 0, 0, false},
-		{"uint8_zero_one", 0, 1, true},
-		{"uint8_one_zero", 1, 0, false},
-		{"uint16_zeros", 0, 0, false},
-		{"uint16_zero_one", 0, 1, true},
-		{"uint16_one_zero", 1, 0, false},
-		{"uint32_zeros", 0, 0, false},
-		{"uint32_zero_one", 0, 1, true},
-		{"uint32_one_zero", 1, 0, false},
-		{"uint64_zeros", 0, 0, false},
-		{"uint64_zero_one", 0, 1, true},
-		{"uint64_one_zero", 1, 0, false},
-		{"float32_zeros", 0, 0, false},
-		{"float32_zero_one", 0, 1, true},
-		{"float32_one_zero", 1, 0, false},
-		{"float64_zeros", 0, 0, false},
-		{"float64_zero_one", 0, 1, true},
-		{"float64_one_zero", 1, 0, false},
-		{"int_float_true", 12, 98.6, true},
-		{"int_float_false", 99, 98.6, false},
-		{"float_int_false", 98.6, 98, false},
-		{"float_int_true", 98.6, 99, true},
-		{"empty_string_sting", "", "x", true},
-		{"empty_strings", "", "", false},
-		{"string_a_b", "a", "b", true},
-		{"string_c_b", "c", "b", false},
+		{"int_zeros", 0, 0, ltFalse},
+		{"int_zero_one", 0, 1, ltTrue},
+		{"int_one_zero", 1, 0, ltFalse},
+		{"int8_zeros", 0, 0, ltFalse},
+		{"int8_zero_one", 0, 1, ltTrue},
+		{"int8_one_zero", 1, 0, ltFalse},
+		{"int16_zeros", 0, 0, ltFalse},
+		{"int16_zero_one", 0, 1, ltTrue},
+		{"int16_one_zero", 1, 0, ltFalse},
+		{"int32_zeros", 0, 0, ltFalse},
+		{"int32_zero_one", 0, 1, ltTrue},
+		{"int32_one_zero", 1, 0, ltFalse},
+		{"int64_zeros", 0, 0, ltFalse},
+		{"int64_zero_one", 0, 1, ltTrue},
+		{"int64_one_zero", 1, 0, ltFalse},
+		{"uint_zeros", 0, 0, ltFalse},
+		{"uint_zero_one", 0, 1, ltTrue},
+		{"uint_one_zero", 1, 0, ltFalse},
+		{"uint8_zeros", 0, 0, ltFalse},
+		{"uint8_zero_one", 0, 1, ltTrue},
+		{"uint8_one_zero", 1, 0, ltFalse},
+		{"uint16_zeros", 0, 0, ltFalse},
+		{"uint16_zero_one", 0, 1, ltTrue},
+		{"uint16_one_zero", 1, 0, ltFalse},
+		{"uint32_zeros", 0, 0, ltFalse},
+		{"uint32_zero_one", 0, 1, ltTrue},
+		{"uint32_one_zero", 1, 0, ltFalse},
+		{"uint64_zeros", 0, 0, ltFalse},
+		{"uint64_zero_one", 0, 1, ltTrue},
+		{"uint64_one_zero", 1, 0, ltFalse},
+		{"float32_zeros", 0, 0, ltFalse},
+		{"float32_zero_one", 0, 1, ltTrue},
+		{"float32_one_zero", 1, 0, ltFalse},
+		{"float64_zeros", 0, 0, ltFalse},
+		{"float64_zero_one", 0, 1, ltTrue},
+		{"float64_one_zero", 1, 0, ltFalse},
+		{"int_float_ltTrue", 12, 98.6, ltTrue},
+		{"int_float_ltFalse", 99, 98.6, ltFalse},
+		{"float_int_ltFalse", 98.6, 98, ltFalse},
+		{"float_int_ltTrue", 98.6, 99, ltTrue},
+		{"empty_string_sting", "", "x", ltTrue},
+		{"empty_strings", "", "", ltFalse},
+		{"string_a_b", "a", "b", ltTrue},
+		{"string_c_b", "c", "b", ltFalse},
 	} {
 		t.Run(tc.test, func(t *testing.T) {
 			t.Parallel()
 			a := assert.New(t)
 
-			a.Equal(tc.exp, valueLessThan(tc.left, tc.right))
-			a.Equal(tc.exp, lessThan(Value(tc.left), Value(tc.right)))
+			a.Equal(tc.exp, lessThan(tc.left, tc.right))
 		})
 	}
 
@@ -330,93 +326,9 @@ func TestLessThan(t *testing.T) {
 		t.Parallel()
 		a := assert.New(t)
 
-		a.False(lessThan(LogicalFalse, Value(".")))
-		a.False(lessThan(Value("x"), LogicalFalse))
-		a.False(valueLessThan(42, "x"))
-		a.False(valueLessThan([]any{0}, []any{1}))
+		a.Equal(ltInvalid, lessThan(42, "x"))
+		a.Equal(ltInvalid, lessThan([]any{0}, []any{1}))
 	})
-}
-
-func TestSameType(t *testing.T) {
-	t.Parallel()
-
-	for _, tc := range []struct {
-		test  string
-		left  PathValue
-		right PathValue
-		exp   bool
-	}{
-		{"int_nodes", Nodes(1), Nodes(0), true},
-		{"float_nodes", Nodes(98.6), Nodes(22.4), true},
-		{"bool_nodes", Nodes(true), Nodes(false), true},
-		{"string_nodes", Nodes("hi"), Nodes("go"), true},
-		{"object_nodes", Nodes(map[string]any{}), Nodes(map[string]any{}), true},
-		{"array_nodes", Nodes([]any{}), Nodes([]any{}), true},
-		{"nil_nodes", Nodes(nil), Nodes(nil), true},
-		{"int_float_nodes", Nodes(1), Nodes(98.6), true},
-		{"int64_uint32_nodes", Nodes(int64(1)), Nodes(uint32(8)), true},
-		{"int_bool_nodes", Nodes(1), Nodes(false), false},
-		{"string_obj_nodes", Nodes("hi"), Nodes(map[string]any{}), false},
-		{"int64_array_nodes", Nodes(int64(9)), Nodes([]any{}), false},
-		{"int_vals", Value(1), Value(0), true},
-		{"float_vals", Value(98.6), Value(22.4), true},
-		{"bool_vals", Value(true), Value(false), true},
-		{"string_vals", Value("hi"), Value("go"), true},
-		{"object_vals", Value(map[string]any{}), Value(map[string]any{}), true},
-		{"array_vals", Value([]any{}), Value([]any{}), true},
-		{"nil_vals", Value(nil), Value(nil), true},
-		{"int_float_vals", Value(1), Value(98.6), true},
-		{"int64_uint32_vals", Value(int64(1)), Value(uint32(8)), true},
-		{"int_bool_vals", Value(1), Value(false), false},
-		{"string_obj_vals", Value("hi"), Value(map[string]any{}), false},
-		{"int64_array_vals", Value(int64(9)), Value([]any{}), false},
-		{"nodes_multi", Nodes(1, 1), Nodes(1, 1), false},
-		{"nodes_multi_sing", Nodes(1, 1), Nodes(1), false},
-		{"nodes_val_int", Nodes(0), Value(1), true},
-		{"nodes_val_float", Nodes(1.1), Value(2.2), true},
-		{"nodes_val_numbers", Nodes(1), Value(2.2), true},
-		{"nodes_val_bool", Nodes(true), Value(false), true},
-		{"nodes_val_string", Nodes("hi"), Value("go"), true},
-		{"nodes_val_object", Nodes(map[string]any{}), Value(map[string]any{}), true},
-		{"nodes_val_array", Nodes([]any{"x"}), Value([]any{1}), true},
-		{"nodes_val_nil", Nodes(nil), Value(nil), true},
-		{"nodes_val_int_bool", Nodes(21), Value(false), false},
-		{"nodes_val_string_nil", Nodes("hi"), Value(nil), false},
-		{"nodes_val_obj_array", Nodes(map[string]any{}), Value([]any{}), false},
-		{"nodes_bool_logical", Nodes(true), LogicalFalse, true},
-		{"nodes_string_logical", Nodes("x"), LogicalFalse, false},
-		{"nodes_int_logical", Nodes(42), LogicalFalse, false},
-		{"multi_nodes_val", Nodes(0, 0), Value(1), false},
-		{"multi_nodes_logical", Nodes(true, true), LogicalTrue, false},
-		{"nodes_json_number", Nodes(json.Number("1")), Value(1), true},
-		{"nodes_json_numbers", Nodes(json.Number("1")), Value(json.Number("10")), true},
-
-		{"val_nodes_int", Value(0), Nodes(1), true},
-		{"val_nodes_float", Value(1.1), Nodes(2.2), true},
-		{"val_nodes_numbers", Value(1), Nodes(2.2), true},
-		{"val_nodes_bool", Value(true), Nodes(false), true},
-		{"val_nodes_string", Value("hi"), Nodes("go"), true},
-		{"val_nodes_object", Value(map[string]any{}), Nodes(map[string]any{}), true},
-		{"val_nodes_array", Value([]any{"x"}), Nodes([]any{1}), true},
-		{"val_nodes_nil", Value(nil), Nodes(nil), true},
-		{"val_nodes_int_bool", Value(21), Nodes(false), false},
-		{"val_nodes_string_nil", Value("hi"), Nodes(nil), false},
-		{"val_nodes_obj_array", Value(map[string]any{}), Nodes([]any{}), false},
-		{"val_bool_logical", Value(true), LogicalFalse, true},
-		{"val_string_logical", Value("x"), LogicalFalse, false},
-		{"val_int_logical", Value(42), LogicalFalse, false},
-
-		{"logical_types", LogicalFalse, LogicalTrue, true},
-		{"logical_val_bool", LogicalFalse, Value(false), true},
-		{"logical_nodes_bool", LogicalFalse, Nodes(false), true},
-		{"logical_val_string", LogicalFalse, Value("true"), false},
-		{"logical_nodes_string", LogicalFalse, Nodes("true"), false},
-	} {
-		t.Run(tc.test, func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, tc.exp, sameType(tc.left, tc.right))
-		})
-	}
 }
 
 func TestComparisonExpr(t *testing.T) {
@@ -430,6 +342,7 @@ func TestComparisonExpr(t *testing.T) {
 		current any
 		expect  []bool
 		str     string
+		noCmp   bool
 	}{
 		{
 			test:   "literal_numbers_eq",
@@ -539,6 +452,122 @@ func TestComparisonExpr(t *testing.T) {
 			expect:  []bool{false, true, false, true, false, true},
 			str:     `__val(@["y"]) %v __val(@["x"])`,
 		},
+		{
+			test:   "nulls",
+			left:   Literal(nil),
+			right:  Literal(nil),
+			expect: []bool{true, false, false, false, true, true},
+			str:    "null %v null",
+		},
+		{
+			test:   "empty_lists",
+			left:   &FuncExpr{args: []FuncExprArg{}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{}, fn: newNodesFunc()},
+			expect: []bool{true, false, false, false, true, true},
+			str:    "__mk_nodes() %v __mk_nodes()",
+		},
+		{
+			test:   "diff_len_lists_incomparable",
+			left:   &FuncExpr{args: []FuncExprArg{}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{Literal(42)}, fn: newNodesFunc()},
+			expect: []bool{false, true, false, false, false, false},
+			str:    "__mk_nodes() %v __mk_nodes(42)",
+		},
+		{
+			test:   "diff_len_lists_incomparable_rev",
+			left:   &FuncExpr{args: []FuncExprArg{Literal(42)}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{}, fn: newNodesFunc()},
+			expect: []bool{false, true, false, false, false, false},
+			str:    "__mk_nodes(42) %v __mk_nodes()",
+		},
+		{
+			test:   "single_item_lists",
+			left:   &FuncExpr{args: []FuncExprArg{Literal(42)}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{Literal(42)}, fn: newNodesFunc()},
+			expect: []bool{true, false, false, false, true, true},
+			str:    "__mk_nodes(42) %v __mk_nodes(42)",
+		},
+		{
+			test:   "single_item_lists",
+			left:   &FuncExpr{args: []FuncExprArg{Literal(42)}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{Literal(41)}, fn: newNodesFunc()},
+			expect: []bool{false, true, false, true, false, true},
+			str:    "__mk_nodes(42) %v __mk_nodes(41)",
+		},
+		{
+			test:   "multi_item_node_lists_incomparable",
+			left:   &FuncExpr{args: []FuncExprArg{Literal(42), Literal(42)}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{Literal(42), Literal(42)}, fn: newNodesFunc()},
+			expect: []bool{false, false, false, false, false, false},
+			str:    "__mk_nodes(42, 42) %v __mk_nodes(42, 42)",
+			noCmp:  true,
+		},
+		{
+			test:   "second_item_node_lists_incomparable",
+			left:   &FuncExpr{args: []FuncExprArg{Literal(42)}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{Literal(42), Literal(42)}, fn: newNodesFunc()},
+			expect: []bool{false, false, false, false, false, false},
+			str:    "__mk_nodes(42) %v __mk_nodes(42, 42)",
+			noCmp:  true,
+		},
+		{
+			test:   "true_cmp_true",
+			left:   Literal(true),
+			right:  Literal(true),
+			expect: []bool{true, false, false, false, true, true},
+			str:    `true %v true`,
+		},
+		{
+			test:   "false_cmp_false",
+			left:   Literal(false),
+			right:  Literal(false),
+			expect: []bool{true, false, false, false, true, true},
+			str:    `false %v false`,
+		},
+		{
+			test:   "true_cmp_false",
+			left:   Literal(true),
+			right:  Literal(false),
+			expect: []bool{false, true, false, false, false, false},
+			str:    `true %v false`,
+		},
+		{
+			test:   "single_node_list_true",
+			left:   &FuncExpr{args: []FuncExprArg{Literal(true)}, fn: newNodesFunc()},
+			right:  &FuncExpr{args: []FuncExprArg{Literal(true)}, fn: newNodesFunc()},
+			expect: []bool{true, false, false, false, true, true},
+			str:    `__mk_nodes(true) %v __mk_nodes(true)`,
+		},
+		{
+			test:   "nothings",
+			left:   SingularQuery(true, Name("x")),
+			right:  SingularQuery(true, Name("y")),
+			root:   map[string]any{},
+			expect: []bool{true, false, false, false, true, true},
+			str:    `$["x"] %v $["y"]`,
+		},
+		{
+			test:   "nothing_null",
+			left:   SingularQuery(true, Name("x")),
+			right:  SingularQuery(true, Name("y")),
+			root:   map[string]any{"y": nil},
+			expect: []bool{false, true, false, false, false, false},
+			str:    `$["x"] %v $["y"]`,
+		},
+		{
+			test:   "logical_true",
+			left:   &FuncExpr{fn: newBoolFunc(true)},
+			right:  &FuncExpr{fn: newBoolFunc(true)},
+			expect: []bool{true, false, false, false, true, true},
+			str:    `__bool() %v __bool()`,
+		},
+		{
+			test:   "logical_true_false",
+			left:   &FuncExpr{fn: newBoolFunc(true)},
+			right:  &FuncExpr{fn: newBoolFunc(false)},
+			expect: []bool{false, true, false, false, false, false},
+			str:    `__bool() %v __bool()`,
+		},
 	} {
 		t.Run(tc.test, func(t *testing.T) {
 			t.Parallel()
@@ -564,6 +593,9 @@ func TestComparisonExpr(t *testing.T) {
 			}
 		})
 
+		if tc.noCmp {
+			continue
+		}
 		t.Run("unknown_op", func(t *testing.T) {
 			t.Parallel()
 			a := assert.New(t)
@@ -669,4 +701,43 @@ func TestPointerFor(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestToComparable(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		test string
+		val  PathValue
+		exp  any
+		ok   bool
+	}{
+		{"nil", nil, nothing{}, true},
+		{"int_value", Value(42), 42, true},
+		{"bool_value", Value(true), true, true},
+		{"slice_value", Value([]any{1, 3}), []any{1, 3}, true},
+		{"map_value", Value(map[string]any{"x": 3}), map[string]any{"x": 3}, true},
+		{"null_value", Value(nil), nil, true},
+		{"logical_true", LogicalTrue, true, true},
+		{"logical_false", LogicalFalse, false, true},
+		{"empty_nodes", Nodes(), nothing{}, true},
+		{"single_nodes", Nodes(42), 42, true},
+		{"multi_nodes", Nodes(42, 42), nil, false},
+	} {
+		t.Run(tc.test, func(t *testing.T) {
+			t.Parallel()
+			a := assert.New(t)
+
+			val, ok := toComparable(tc.val)
+			a.Equal(tc.exp, val)
+			a.Equal(tc.ok, ok)
+		})
+	}
+
+	t.Run("unknown_path_value", func(t *testing.T) {
+		t.Parallel()
+		require.PanicsWithValue(t, "Unknown PathValue spec.newValueType", func() {
+			toComparable(newValueType{})
+		})
+	})
 }

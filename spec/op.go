@@ -77,39 +77,30 @@ func (ce *CompExpr) String() string {
 // testFilter uses ce.Op to compare the values returned by ce.Left and
 // ce.Right relative to current and root. Defined by [BasicExpr].
 func (ce *CompExpr) testFilter(current, root any) bool {
-	left := ce.left.asValue(current, root)
-	right := ce.right.asValue(current, root)
+	left, ok := toComparable(ce.left.asValue(current, root))
+	if !ok {
+		return false
+	}
+	right, ok := toComparable(ce.right.asValue(current, root))
+	if !ok {
+		return false
+	}
 	switch ce.op {
 	case EqualTo:
 		return equalTo(left, right)
 	case NotEqualTo:
 		return !equalTo(left, right)
 	case LessThan:
-		return sameType(left, right) && lessThan(left, right)
+		return lessThan(left, right) == ltTrue
 	case GreaterThan:
-		return sameType(left, right) && !lessThan(left, right) && !equalTo(left, right)
+		return lessThan(left, right) == ltFalse && !equalTo(left, right)
 	case LessThanEqualTo:
-		return sameType(left, right) && (lessThan(left, right) || equalTo(left, right))
+		return lessThan(left, right) == ltTrue || equalTo(left, right)
 	case GreaterThanEqualTo:
-		return sameType(left, right) && !lessThan(left, right)
+		return lessThan(left, right) == ltFalse || equalTo(left, right)
 	default:
 		panic(fmt.Sprintf("Unknown operator %v", ce.op))
 	}
-}
-
-// equalTo returns true if left and right are nils, or if both are [ValueType]
-// values and [valueEqualTo] returns true for their underlying values.
-// Otherwise it returns false.
-func equalTo(left, right PathValue) bool {
-	switch left := left.(type) {
-	case *ValueType:
-		if right, ok := right.(*ValueType); ok {
-			return valueEqualTo(left.any, right.any)
-		}
-	case nil:
-		return right == nil
-	}
-	return false
 }
 
 // toFloat converts val to a float64 if it is a numeric value, setting ok to
@@ -148,8 +139,8 @@ func toFloat(val any) (float64, bool) {
 	}
 }
 
-// valueEqualTo returns true if left and right are equal.
-func valueEqualTo(x, y any) bool {
+// equalTo returns true if left and right are equal.
+func equalTo(x, y any) bool {
 	if x == nil || y == nil {
 		return x == y
 	}
@@ -355,88 +346,66 @@ func deepEqual(v1, v2 reflect.Value, visited map[visit]bool) bool {
 	}
 }
 
-// lessThan returns true if left and right are both ValueTypes and
-// [valueLessThan] returns true for their underlying values. Otherwise it
-// returns false.
-func lessThan(left, right PathValue) bool {
-	if left, ok := left.(*ValueType); ok {
-		if right, ok := right.(*ValueType); ok {
-			return valueLessThan(left.any, right.any)
-		}
-	}
-	return false
-}
+const (
+	ltInvalid int8 = -1
+	ltFalse   int8 = 0
+	ltTrue    int8 = 1
+)
 
-// sameType returns true if left and right resolve to the same JSON data type.
-func sameType(left, right PathValue) bool {
-	switch left := left.(type) {
-	case NodesType:
-		if len(left) == 1 {
-			switch right := right.(type) {
-			case NodesType:
-				return valCompType(left[0], right[0])
-			case *ValueType:
-				return valCompType(left[0], right.any)
-			case LogicalType:
-				_, ok := left[0].(bool)
-				return ok
-			}
-		}
-	case *ValueType:
-		switch right := right.(type) {
-		case *ValueType:
-			return valCompType(left.any, right.any)
-		case NodesType:
-			return valCompType(left.any, right[0])
-		case LogicalType:
-			_, ok := left.any.(bool)
-			return ok
-		}
-	case LogicalType:
-		switch right := right.(type) {
-		case LogicalType:
-			return true
-		case NodesType:
-			if len(right) == 1 {
-				_, ok := right[0].(bool)
-				return ok
-			}
-		case *ValueType:
-			_, ok := right.any.(bool)
-			return ok
-		}
-	}
-	return false
-}
-
-// valCompType returns true if left and right are comparable types, which
-// means either both are a numeric type or are otherwise the same type.
-func valCompType(left, right any) bool {
-	switch left.(type) {
-	case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64, json.Number:
-		switch right.(type) {
-		case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64, json.Number:
-			return true
-		}
-	}
-	return reflect.TypeOf(left) == reflect.TypeOf(right)
-}
-
-// valueLessThan returns true if left and right are both numeric values or
-// string values and left is less than right.
-func valueLessThan(left, right any) bool {
+// lessThan returns [ltTrue] or [ltFalse] if left and right are both
+// numeric values or string values in which left evaluates to less than right.
+// Otherwise it returns [ltInvalid].
+func lessThan(left, right any) int8 {
 	if left, ok := toFloat(left); ok {
 		if right, ok := toFloat(right); ok {
-			return left < right
+			if left < right {
+				return ltTrue
+			}
+			return ltFalse
 		}
-		return false
+		return ltInvalid
 	}
 
 	if left, ok := left.(string); ok {
 		if right, ok := right.(string); ok {
-			return left < right
+			if left < right {
+				return ltTrue
+			}
+			return ltFalse
 		}
 	}
 
-	return false
+	return ltInvalid
+}
+
+// nothing represents the special Nothing value defined by the spec, returned
+// [toComparable] for a nil [PathValue] or an empty [NodesType].
+type nothing struct{}
+
+// toComparable converts val to a valid JSON value. Useful when val is a
+// [ValueType], [LogicalType], or [NodesType]. Returns false when the value is
+// not comparable, currently when a [NodesType] contains more than a single
+// value.
+func toComparable(val PathValue) (any, bool) {
+	switch val := val.(type) {
+	case nil:
+		// Always a nil *ValueType, represents the special Nothing value.
+		return nothing{}, true
+	case *ValueType:
+		return val.any, true
+	case LogicalType:
+		return val.Bool(), true
+	case NodesType:
+		switch len(val) {
+		case 0:
+			// Represents the special Nothing value.
+			return nothing{}, true
+		case 1:
+			return val[0], true
+		default:
+			return nil, false
+		}
+	default:
+		panic(fmt.Sprintf("Unknown PathValue %T", val))
+	}
 }
