@@ -61,6 +61,18 @@ func TestNormalSelector(t *testing.T) {
 			ptr:  "\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u000e\u000F",
 		},
 		{
+			test: "escape_unicode_1x_runes",
+			elem: Name("\u0010\u0019\u001a\u001F"),
+			str:  `['\u0010\u0019\u001a\u001f']`,
+			ptr:  "\u0010\u0019\u001a\u001F",
+		},
+		{
+			test: "no_escape_delete",
+			elem: Name("\u007F"),
+			str:  "['\u007F']",
+			ptr:  "\u007F",
+		},
+		{
 			test: "escape_pointer",
 			elem: Name("this / ~that"),
 			str:  `['this / ~that']`,

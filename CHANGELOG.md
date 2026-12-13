@@ -34,6 +34,9 @@ All notable changes to this project will be documented in this file. It uses the
     report (#44).
 *   Fixed incorrect results comparing missing and boolean values in filters.
     Thanks to Anamul Hoque Emtiaj for the report (#45).
+*   Fixed normalized paths to escape the control characters U+0010 through
+    U+001F as `\u0010` through `\u001f` rather than raw characters, as
+    required by [RFC 9535]. Thanks to @Jetttyy777 for the PR (#56).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
   [RFC 9535]: https://www.rfc-editor.org/rfc/rfc9535.html

@@ -125,11 +125,13 @@ func (n Name) writeNormalizedTo(buf *strings.Builder) {
 			buf.WriteString(`\'`)
 		case '\\': // \ backslash (reverse solidus) U+005C
 			buf.WriteString(`\\`)
-		case '\x00', '\x01', '\x02', '\x03', '\x04', '\x05', '\x06', '\x07', '\x0b', '\x0e', '\x0f':
-			// "00"-"07", "0b", "0e"-"0f"
-			fmt.Fprintf(buf, `\u000%x`, r)
 		default:
-			buf.WriteRune(r)
+			if r <= '\x1f' {
+				// "00"-"07", "0b", "0e"-"1f"
+				fmt.Fprintf(buf, `\u%04x`, r)
+			} else {
+				buf.WriteRune(r)
+			}
 		}
 	}
 	buf.WriteString("']")
