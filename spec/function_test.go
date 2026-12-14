@@ -373,6 +373,8 @@ func TestSingularQuery(t *testing.T) {
 			a.Equal(tc.exp, sq.evaluate(nil, tc.input))
 			a.Equal(tc.exp, sq.asValue(nil, tc.input))
 			a.Equal("$"+tc.str, bufString(sq))
+			a.Equal(sq.relative, sq.IsRelative())
+			a.Equal(sq.selectors, sq.Selectors())
 
 			// Try a relative query.
 			sq.relative = true

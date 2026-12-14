@@ -376,6 +376,14 @@ func SingularQuery(root bool, selectors ...Selector) *SingularQueryExpr {
 	return &SingularQueryExpr{relative: !root, selectors: selectors}
 }
 
+// IsRelative reports whether the query starts at the current node (@).
+func (sq *SingularQueryExpr) IsRelative() bool { return sq.relative }
+
+// Selectors returns a copy of the query's selectors in traversal order.
+func (sq *SingularQueryExpr) Selectors() []Selector {
+	return sq.selectors
+}
+
 // evaluate returns a [ValueType] containing the return value of executing sq.
 // Defined by the [FuncExprArg] interface.
 func (sq *SingularQueryExpr) evaluate(current, root any) PathValue {

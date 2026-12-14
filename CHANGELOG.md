@@ -14,6 +14,9 @@ All notable changes to this project will be documented in this file. It uses the
 *   Improved and greatly simplified filter comparison execution to require far
     fewer steps, return sooner for invalid comparisons, and to adhere more
     closely to [RFC 9535] (#57).
+*   Added `IsRelative()` and `Selectors()` accessors to `SingularQueryExpr`,
+    as well as `Left()`, `Right()`, and `Op()` accessors to `CompExpr`.
+    Thanks to @thatliuser for the PR (#48)!
 
 ### 🐞 Bug Fixes
 

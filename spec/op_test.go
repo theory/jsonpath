@@ -589,6 +589,9 @@ func TestComparisonExpr(t *testing.T) {
 					cmp := Comparison(tc.left, op.op, tc.right)
 					a.Equal(tc.expect[i], cmp.testFilter(tc.current, tc.root))
 					a.Equal(fmt.Sprintf(tc.str, op.op), bufString(cmp))
+					a.Equal(cmp.left, cmp.Left())
+					a.Equal(cmp.op, cmp.Op())
+					a.Equal(cmp.right, cmp.Right())
 				})
 			}
 		})
