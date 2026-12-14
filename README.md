@@ -34,6 +34,32 @@ A brief overview of [RFC 9535 JSONPath] syntax:
 | `?<logical-expr>`  | filter selector: selects particular children using a logical expression |
 | `length(@.foo)`    | function extension: invokes  a function in a filter expression          |
 
+## Compatibility
+
+The jsonpath package strives to provide the highest possible compatibility
+with [RFC 9535 JSONPath]. There are, however, a few exceptions to be aware of:
+
+*   The spec requires the use of [I-Regexp] for the [`match()`] and
+    [`search()`] functions, but the [regexp] package does not support that
+    syntax and no Go module provides it. The jsonpath package adapts where it
+    can, but some expressions may not be compatible; be aware that results may
+    vary compared to implementations that support [I-Regexp].
+
+    For example, `}|C` and `]` are invalid under [I-Regexp], which disallows
+    unescaped braces and brackets, but [regexp] accepts them as valid literals
+    to match ([#46]).
+
+    This may change if and when an [I-Regexp] Go package becomes available
+    ([#60]). Otherwise, please [open an issue] if you notice any others; we'll
+    adapt where we can and document where we cannot.
+
+*   The spec is more strict about comparison expression path queries, in that
+    it disallows blank space around singular name and index expressions. In
+    other words, `@['name'] == "x"` and `@[0] == 1` are valid under the
+    standard, but `@[  'name'  ] == "x"` and `@[ 0 ] == 1` are not
+    ([jsonpath-compliance-test-suite#130]). The jsonpath package, however
+    allows the blank spaces in singular name and index expressions.
+
 ## Dependencies
 
 This package has only test dependencies.
@@ -79,3 +105,18 @@ Copyright © 2024-2026 David E. Wheeler
   [❤️ No LLM]: https://img.shields.io/badge/human-❤%EF%B8%8F_No_LLM_%2f_No_AI-blue.svg
     "❤️ Strict No LLM/No AI Policy"
   [llm]: #strict-no-llmno-ai-policy "❤️ Strict No LLM/No AI Policy"
+  [I-Regexp]: https://www.rfc-editor.org/rfc/rfc9485.html
+    "RFC 9485 I-Regexp: An Interoperable Regular Expression Format"
+  [`match()`]: https://www.rfc-editor.org/rfc/rfc9535.html#name-match-function-extension
+    "RFC 9535 `match()` Function Extension"
+  [`search()`]: https://www.rfc-editor.org/rfc/rfc9535.html#name-search-function-extension
+    "RFC 9535 `search()` Function Extension"
+  [regexp]: https://pkg.go.dev/regexp "Package regexp implements regular expression search"
+  [#46]: https://github.com/theory/jsonpath/issues/46
+    "theory/jsonpath#46 `match()` and `search()` accept patterns with an unescaped `}` or `]`"
+  [#60]: https://github.com/theory/jsonpath/issues/60
+    "theory/jsonpath#60 Add Proper I-Regexp Support"
+  [open an issue]: https://github.com/theory/jsonpath/issues/new
+    "Create new jsonpath issue"
+  [jsonpath-compliance-test-suite#130]: https://github.com/jsonpath-standard/jsonpath-compliance-test-suite/issues/130
+    "jsonpath-standard/jsonpath-compliance-test-suite#130

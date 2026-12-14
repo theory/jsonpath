@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file. It uses the
   [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
     "Semantic Versioning 2.0.0"
 
-## [v0.13.2] — Unreleased
+## [v0.20.0] — Unreleased
 
 ### ⚡ Improvements
 
@@ -48,6 +48,11 @@ All notable changes to this project will be documented in this file. It uses the
     an error when nesting exceeds 128 levels, avoiding the risk of stack
     overflow during query execution. Thanks to Anamul Hoque Emtiaj for the
     report (#47).
+
+### 📚 Documentation
+
+*   Added the [Compatibility](README.md#compatibility) section to the
+    [README](README.md) to document divergences from the standard.
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
   [RFC 9535]: https://www.rfc-editor.org/rfc/rfc9535.html
