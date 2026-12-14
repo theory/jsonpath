@@ -31,8 +31,9 @@ func unexpected(tok token) error {
 }
 
 type parser struct {
-	lex *lexer
-	reg *registry.Registry
+	lex   *lexer
+	reg   *registry.Registry
+	depth uint8
 }
 
 // Parse parses path, a JSONPath query string, into a [spec.PathQuery].
@@ -40,7 +41,7 @@ type parser struct {
 func Parse(reg *registry.Registry, path string) (*spec.PathQuery, error) {
 	lex := newLexer(path)
 	tok := lex.scan()
-	p := parser{lex, reg}
+	p := parser{lex: lex, reg: reg}
 
 	switch tok.tok {
 	case '$':
@@ -301,10 +302,36 @@ func (p *parser) parseFilter() (*spec.FilterSelector, error) {
 	return spec.Filter(lor...), nil
 }
 
+// Maximum nested query depth.
+const maxNestingDepth = 128
+
+// Increment the query nesting depth and return an error if exceeds
+// [maxNestingDepth].
+func (p *parser) nest() error {
+	p.depth++
+	if p.depth > maxNestingDepth {
+		return makeError(
+			p.lex.prev,
+			fmt.Sprintf("exceeded maximum nested query depth of %v", maxNestingDepth),
+		)
+	}
+	return nil
+}
+
+// Decrement the query nesting depth.
+func (p *parser) unnest() {
+	p.depth--
+}
+
 // parseLogicalOrExpr parses a [LogicalOrExpr] from lex. A [LogicalOrExpr] is
 // made up of one or more [LogicalAndExpr] (logical-and-expr) separated by
 // "||".
 func (p *parser) parseLogicalOrExpr() (spec.LogicalOr, error) {
+	if err := p.nest(); err != nil {
+		return nil, err
+	}
+	defer p.unnest()
+
 	lex := p.lex
 	ands := []spec.LogicalAnd{}
 	land, err := p.parseLogicalAndExpr()
@@ -517,6 +544,11 @@ func (p *parser) parseNotParenExpr() (*spec.NotParenExpr, error) {
 // token naming the function. Returns an error if the function is not found in
 // the registry or if arguments are invalid for the function.
 func (p *parser) parseFunction(tok token) (*spec.FuncExpr, error) {
+	if err := p.nest(); err != nil {
+		return nil, err
+	}
+	defer p.unnest()
+
 	function := p.reg.Get(tok.val)
 	if function == nil {
 		return nil, makeError(tok, fmt.Sprintf("unknown function %v()", tok.val))

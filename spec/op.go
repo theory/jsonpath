@@ -85,6 +85,7 @@ func (ce *CompExpr) testFilter(current, root any) bool {
 	if !ok {
 		return false
 	}
+
 	switch ce.op {
 	case EqualTo:
 		return equalTo(left, right)

@@ -44,6 +44,10 @@ All notable changes to this project will be documented in this file. It uses the
     expression between the start end end of the text. In other words,
     `match("ab|xy")` previously executed as `\Aab|xy\z` but now executes as
     `\A(?:ab|xy)\z`. Found via [jsonpath-compliance-test-suite@e066b04].
+*   Implemented a maximum subexpression depth check to the parser that raises
+    an error when nesting exceeds 128 levels, avoiding the risk of stack
+    overflow during query execution. Thanks to Anamul Hoque Emtiaj for the
+    report (#47).
 
   [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
   [RFC 9535]: https://www.rfc-editor.org/rfc/rfc9535.html

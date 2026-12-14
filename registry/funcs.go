@@ -218,13 +218,6 @@ func compileRegex(str string, anchor bool) *regexp.Regexp {
 	return re
 }
 
-//nolint:gochecknoglobals
-var (
-	clrf, _   = syntax.Parse("[^\n\r]", syntax.Perl)
-	caret, _  = syntax.Parse(`\^`, syntax.Perl)
-	dollar, _ = syntax.Parse(`\$`, syntax.Perl)
-)
-
 // iRegexp recurses re to replace all:
 //   - "." nodes with "[^\n\r]" nodes
 //   - "^" nodes with "\^" nodes
@@ -232,10 +225,13 @@ var (
 func iRegexp(re *syntax.Regexp) {
 	switch re.Op {
 	case syntax.OpAnyChar:
+		clrf, _ := syntax.Parse("[^\n\r]", syntax.Perl)
 		*re = *clrf
 	case syntax.OpBeginText:
+		caret, _ := syntax.Parse(`\^`, syntax.Perl)
 		*re = *caret
 	case syntax.OpEndText:
+		dollar, _ := syntax.Parse(`\$`, syntax.Perl)
 		*re = *dollar
 	default:
 		for _, re := range re.Sub {

@@ -2,7 +2,9 @@ package parser
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -1697,6 +1699,75 @@ func TestParseLiteral(t *testing.T) {
 				r.EqualError(err, tc.err)
 				r.ErrorIs(err, ErrPathParse)
 			}
+		})
+	}
+}
+
+func TestParseNesting(t *testing.T) {
+	t.Parallel()
+	reg := registry.New()
+
+	nestedQuery := func(depth int, enter, exit, final string) *strings.Builder {
+		var b strings.Builder
+		b.WriteString("$[?")
+		b.WriteString(strings.Repeat(enter, depth-1))
+		b.WriteByte('@')
+		b.WriteString(strings.Repeat(exit, depth-1))
+		b.WriteString(final)
+		b.WriteByte(']')
+		return &b
+	}
+
+	for _, tc := range []struct {
+		test string
+		path func(int) string
+		pos  int
+	}{
+		{
+			test: "filter",
+			pos:  387,
+			path: func(depth int) string {
+				return nestedQuery(depth, "@[?", "]", "").String()
+			},
+		},
+		{
+			test: "descendent",
+			pos:  643,
+			path: func(depth int) string {
+				return nestedQuery(depth, "@..[?", "]", "").String()
+			},
+		},
+		{
+			test: "function",
+			pos:  893,
+			path: func(depth int) string {
+				return nestedQuery(depth, "length(", ")", ">1").String()
+			},
+		},
+		{
+			test: "subexpressions",
+			pos:  131,
+			path: func(depth int) string {
+				return nestedQuery(depth, "(", ")", "").String()
+			},
+		},
+	} {
+		t.Run(tc.test, func(t *testing.T) {
+			t.Parallel()
+			a := assert.New(t)
+			r := require.New(t)
+
+			path, err := Parse(reg, tc.path(maxNestingDepth))
+			r.NoError(err)
+			a.NotNil(path)
+
+			path, err = Parse(reg, tc.path(maxNestingDepth+1))
+			a.Nil(path)
+			r.ErrorIs(err, ErrPathParse)
+			r.EqualError(err, fmt.Sprintf(
+				"jsonpath: exceeded maximum nested query depth of %v at position %v",
+				maxNestingDepth, tc.pos,
+			))
 		})
 	}
 }
