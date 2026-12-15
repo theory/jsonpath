@@ -7,13 +7,13 @@ All notable changes to this project will be documented in this file. It uses the
   [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
     "Semantic Versioning 2.0.0"
 
-## [v0.20.0] — Unreleased
+## [v0.20.0] — 2026-12-15
 
 ### ⚡ Improvements
 
-*   Improved and greatly simplified filter comparison execution to require far
-    fewer steps, return sooner for invalid comparisons, and to adhere more
-    closely to [RFC 9535] (#57).
+*   Improved and greatly simplified filter comparison to require far fewer
+    steps, return sooner for invalid comparisons, and to adhere more closely
+    to [RFC 9535] (#57).
 *   Added `IsRelative()` and `Selectors()` accessors to `SingularQueryExpr`,
     as well as `Left()`, `Right()`, and `Op()` accessors to `CompExpr`.
     Thanks to @thatliuser for the PR (#48)!
@@ -31,26 +31,25 @@ All notable changes to this project will be documented in this file. It uses the
 *   Fixed failure to parse a path expression with spaces (e.g., `@ .x`) on the
     right hand side of a filter expression. Thanks to Anamul Hoque Emtiaj for
     the report (#43).
-*   An attempt to invert a filter function that cannot return a boolean result
-    to return a compile error. Expressions such as `$[?!length(@)]` and
-   `$[?!value(@)]` will be rejected. Thanks to Anamul Hoque Emtiaj for the
-    report (#44).
+*   Fixed the parsing of an inverted (`!`) function to return a compile error
+    when for functions that cannot return a boolean result. Expressions such
+    as `$[?!length(@)]` and `$[?!value(@)]` will be rejected. Thanks to Anamul
+    Hoque Emtiaj for the report (#44).
 *   Fixed incorrect results comparing missing and boolean values in filters.
     Thanks to Anamul Hoque Emtiaj for the report (#45).
-*   Fixed normalized paths to escape the control characters U+0010 through
-    U+001F as `\u0010` through `\u001f` rather than raw characters, as
+*   Fixed normalized paths to escape the control characters `U+0010` through
+    `U+001F` as `\u0010` through `\u001f` rather than raw characters, as
     required by [RFC 9535]. Thanks to @Jetttyy777 for the PR (#56).
 *   Fixed the handling of `^` and `$` in regular expressions to behave as
     normal characters, not start and end of text, per the I-Regexp spec.
-    Found via [jsonpath-compliance-test-suite@02b298b].
+    Exposed by [jsonpath-compliance-test-suite@02b298b].
 *   Fixed the behavior of `match()` to anchor all alternatives in the regular
     expression between the start end end of the text. In other words,
     `match("ab|xy")` previously executed as `\Aab|xy\z` but now executes as
-    `\A(?:ab|xy)\z`. Found via [jsonpath-compliance-test-suite@e066b04].
-*   Implemented a maximum subexpression depth check to the parser that raises
-    an error when nesting exceeds 128 levels, avoiding the risk of stack
-    overflow during query execution. Thanks to Anamul Hoque Emtiaj for the
-    report (#47).
+    `\A(?:ab|xy)\z`. Exposed by [jsonpath-compliance-test-suite@e066b04].
+*   Added a maximum subexpression depth check to the parser to raise an error
+    when nesting exceeds 128 levels, avoiding the risk of stack overflow
+    during execution. Thanks to Anamul Hoque Emtiaj for the report (#47).
 
 ### 📚 Documentation
 
