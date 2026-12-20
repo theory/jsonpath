@@ -403,8 +403,9 @@ func (p *parser) parseBasicExpr() (spec.BasicExpr, error) {
 		}
 
 		next := lex.scan()
-		if next.tok == identifier {
-			// test-expr or comparison-expr
+		switch next.tok {
+		case identifier:
+			// function-expr ; LogicalType or NodesType
 			f, err := p.parseFunction(next)
 			if err != nil {
 				return nil, err
@@ -415,10 +416,12 @@ func (p *parser) parseBasicExpr() (spec.BasicExpr, error) {
 				)
 			}
 			return spec.NotFunction(f), nil
+		case '@', '$':
+			// filter-query ; existence/non-existence
+			return p.parseNonExistExpr(next)
 		}
 
-		// test-expr or comparison-expr
-		return p.parseNonExistExpr(next)
+		return nil, unexpected(next)
 	case '(':
 		return p.parseParenExpr()
 	case goString, integer, number, boolFalse, boolTrue, jsonNull:
@@ -496,7 +499,7 @@ func (p *parser) parseFilterQuery(tok token) (*spec.PathQuery, error) {
 	return q, nil
 }
 
-// parseLogicalOrExpr parses a [spec.LogicalOrExpr] from lex, which should
+// parseInnerParenExp parses a [spec.LogicalOrExpr] from lex, which should
 // return the next token after '(' from scan(). Returns an error if the
 // expression does not end with a closing ')'.
 func (p *parser) parseInnerParenExpr() (spec.LogicalOr, error) {

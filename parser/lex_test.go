@@ -823,6 +823,24 @@ func TestToken(t *testing.T) {
 			str:  `Token{blank space, "  \t", 3}`,
 		},
 		{
+			test: "true",
+			id:   "boolean",
+			tok:  token{boolTrue, "true", 3},
+			str:  `Token{boolean, "true", 3}`,
+		},
+		{
+			test: "false",
+			id:   "boolean",
+			tok:  token{boolFalse, "false", 3},
+			str:  `Token{boolean, "false", 3}`,
+		},
+		{
+			test: "null",
+			id:   "null",
+			tok:  token{jsonNull, "null", 3},
+			str:  `Token{null, "null", 3}`,
+		},
+		{
 			test: "bracket",
 			id:   "'['",
 			tok:  token{'[', "[", 3},

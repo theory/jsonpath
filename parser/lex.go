@@ -72,6 +72,10 @@ func (tok token) name() string {
 		return "string"
 	case blankSpace:
 		return "blank space"
+	case boolTrue, boolFalse:
+		return "boolean"
+	case jsonNull:
+		return "null"
 	default:
 		return strconv.QuoteRune(tok.tok)
 	}

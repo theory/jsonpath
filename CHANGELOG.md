@@ -7,7 +7,19 @@ All notable changes to this project will be documented in this file. It uses the
   [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
     "Semantic Versioning 2.0.0"
 
+## [v0.20.1] — Unreleased
+
+### 🐞 Bug Fixes
+
 ## [v0.20.0] — 2026-12-15
+
+*   Fixed the parsing of an invalid filter query after a `logical-not-op`
+    (`!`) to properly raise an error rather than behave as an empty selector.
+    Thanks to Anamul Hoque Emtiaj for the report (#62).
+*   Errors that report finding booleans or `null`s in unexpected places now
+    report them as `boolean` and `null`, respectively, rather than `�`.
+
+  [v0.20.1]: https://github.com/theory/jsonpath/compare/v0.20.0...v0.20.1
 
 ### ⚡ Improvements
 
@@ -56,7 +68,7 @@ All notable changes to this project will be documented in this file. It uses the
 *   Added the [Compatibility](README.md#compatibility) section to the
     [README](README.md) to document divergences from the standard.
 
-  [v0.14.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.14.0
+  [v0.20.0]: https://github.com/theory/jsonpath/compare/v0.13.1...v0.20.0
   [RFC 9535]: https://www.rfc-editor.org/rfc/rfc9535.html
     "RFC 9535 JSONPath: Query Expressions for JSON"
   [jsonpath-compliance-test-suite@02b298b]: https://github.com/jsonpath-standard/jsonpath-compliance-test-suite/commit/02b298b
