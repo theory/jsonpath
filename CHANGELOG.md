@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file. It uses the
 
 ### 🐞 Bug Fixes
 
+*   Fixed parsing of a singular query on the right side of a comparison, which
+    rejected the member names `true`, `false`, and `null` (`$[?1 == @.true]`)
+    and blank space between segments (`$[?1 == @.a .b]`).
+
 ## [v0.20.0] — 2026-12-15
 
 *   Fixed the parsing of an invalid filter query after a `logical-not-op`

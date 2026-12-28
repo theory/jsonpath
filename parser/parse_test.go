@@ -1791,3 +1791,28 @@ func TestParseNesting(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRightSingularQuery(t *testing.T) {
+	t.Parallel()
+	reg := registry.New()
+
+	for _, tc := range []struct {
+		test string
+		path string
+		exp  string
+	}{
+		{"name_true", `$[?1 == @.true]`, `$[?1 == @["true"]]`},
+		{"name_false", `$[?1 == $.false]`, `$[?1 == $["false"]]`},
+		{"name_null", `$[?1 == @.a.null]`, `$[?1 == @["a"]["null"]]`},
+		{"space_before_name", `$[?1 == @.a .b]`, `$[?1 == @["a"]["b"]]`},
+		{"newline_before_bracket", "$[?1 == @['a']\n[0]]", `$[?1 == @["a"][0]]`},
+		{"trailing_space", `$[?1 == @.a ]`, `$[?1 == @["a"]]`},
+	} {
+		t.Run(tc.test, func(t *testing.T) {
+			t.Parallel()
+			q, err := Parse(reg, tc.path)
+			require.NoError(t, err)
+			assert.Equal(t, tc.exp, q.String())
+		})
+	}
+}

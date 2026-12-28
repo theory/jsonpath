@@ -775,12 +775,21 @@ func parseSingularQuery(startToken token, lex *lexer) (*spec.SingularQueryExpr, 
 		case '.':
 			// Start of a name selector.
 			lex.scan()
-			tok := lex.scan()
-			if tok.tok != identifier {
+			switch tok := lex.scan(); tok.tok {
+			case identifier, boolTrue, boolFalse, jsonNull:
+				selectors = append(selectors, spec.Name(tok.val))
+			default:
 				return nil, unexpected(tok)
 			}
-			selectors = append(selectors, spec.Name(tok.val))
 		default:
+			// Blank space is allowed between segments.
+			if isBlankSpace(lex.r) {
+				switch lex.peekPastBlankSpace() {
+				case '.', '[':
+					lex.scanBlankSpace()
+					continue
+				}
+			}
 			// Done parsing.
 			return spec.SingularQuery(startToken.tok == '$', selectors...), nil
 		}
