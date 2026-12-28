@@ -1791,3 +1791,35 @@ func TestParseNesting(t *testing.T) {
 		})
 	}
 }
+
+func TestParseNegatedFunctionString(t *testing.T) {
+	t.Parallel()
+	reg := registry.New()
+
+	for _, path := range []string{
+		`$[?!match(@, "a")]`,
+		`$[?@ && !search(@["a"], "b")]`,
+		`$[?(!match(@, "a") || @)]`,
+	} {
+		t.Run(path, func(t *testing.T) {
+			t.Parallel()
+			q, err := Parse(reg, path)
+			require.NoError(t, err)
+			assert.Equal(t, path, q.String())
+		})
+	}
+}
+
+func TestParseReverseSliceString(t *testing.T) {
+	t.Parallel()
+	reg := registry.New()
+
+	for _, path := range []string{`$[0::-1]`, `$[0:-3:-1]`, `$[::-1]`, `$[:0:-1]`, `$[2::-1]`} {
+		t.Run(path, func(t *testing.T) {
+			t.Parallel()
+			q, err := Parse(reg, path)
+			require.NoError(t, err)
+			assert.Equal(t, path, q.String())
+		})
+	}
+}

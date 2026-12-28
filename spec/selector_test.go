@@ -160,7 +160,7 @@ func TestSelectorString(t *testing.T) {
 		{
 			test: "slice_max_end_neg_step",
 			tok:  Slice(0, math.MaxInt, -1),
-			str:  "::-1",
+			str:  "0::-1",
 		},
 		{
 			test: "slice_min_end",
@@ -170,7 +170,7 @@ func TestSelectorString(t *testing.T) {
 		{
 			test: "slice_min_end_neg_step",
 			tok:  Slice(0, math.MinInt, -1),
-			str:  "::-1",
+			str:  "0::-1",
 		},
 		{
 			test: "wildcard",

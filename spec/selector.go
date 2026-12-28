@@ -437,7 +437,8 @@ func Slice(args ...any) SliceSelector {
 // writeTo writes a string representation of s to buf. Defined by
 // [stringWriter].
 func (s SliceSelector) writeTo(buf *strings.Builder) {
-	if s.start != 0 && (s.step >= 0 || s.start != math.MaxInt) {
+	// The default start depends on the direction of the step.
+	if (s.step >= 0 && s.start != 0) || (s.step < 0 && s.start != math.MaxInt) {
 		buf.WriteString(strconv.FormatInt(int64(s.start), 10))
 	}
 	buf.WriteByte(':')

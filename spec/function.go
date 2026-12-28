@@ -612,6 +612,13 @@ func NotFunction(fn *FuncExpr) NotFuncExpr {
 	return NotFuncExpr{fn}
 }
 
+// writeTo writes the string representation of nf to buf. Defined by
+// [stringWriter].
+func (nf NotFuncExpr) writeTo(buf *strings.Builder) {
+	buf.WriteRune('!')
+	nf.FuncExpr.writeTo(buf)
+}
+
 // String returns the string representation of nf.
 func (nf NotFuncExpr) String() string {
 	return "!" + nf.FuncExpr.String()

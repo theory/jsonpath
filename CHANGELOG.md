@@ -11,6 +11,11 @@ All notable changes to this project will be documented in this file. It uses the
 
 ### 🐞 Bug Fixes
 
+*   Fixed the string representation of a query with a negated function, which
+    dropped the `!` (`$[?!match(@, "a")]` became `$[?match(@, "a")]`).
+*   Fixed the string representation of a slice with a negative step and a start
+    of 0, which dropped the start (`$[0::-1]` became `$[::-1]`).
+
 ## [v0.20.0] — 2026-12-15
 
 *   Fixed the parsing of an invalid filter query after a `logical-not-op`
